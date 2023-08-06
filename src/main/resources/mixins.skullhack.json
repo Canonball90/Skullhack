@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "compatibilityLevel": "JAVA_8",
+  "package": "com.canon.majik.api.mixin.impl",
+  "refmap": "mixins.skullhack.refmap.json",
+  "mixins": [
+    "MixinMinecraft",
+    "MixinEntityRenderer",
+    "MixinGuiInGame"
+  ]
+}
