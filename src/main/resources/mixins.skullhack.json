@@ -6,6 +6,8 @@
   "mixins": [
     "MixinMinecraft",
     "MixinEntityRenderer",
-    "MixinGuiInGame"
+    "MixinGuiInGame",
+    "MixinNetworkManager",
+    "MixinEntityPlayerSP"
   ]
 }

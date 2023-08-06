@@ -9,6 +9,7 @@ import com.canon.majik.impl.setting.settings.BooleanSetting;
 import com.canon.majik.impl.setting.settings.ColorSetting;
 import com.canon.majik.impl.setting.settings.ModeSetting;
 import com.canon.majik.impl.setting.settings.NumberSetting;
+import com.mojang.realmsclient.gui.ChatFormatting;
 import net.minecraftforge.common.MinecraftForge;
 
 import java.awt.*;
@@ -108,13 +109,13 @@ public class Module implements Globals {
     public void onEnable(){
         MinecraftForge.EVENT_BUS.register(this);
         if(nullCheck()) return;
-        ChatUtils.tempMessage(getName() + " enabled", 2);
+        ChatUtils.tempMessage(ChatFormatting.DARK_GREEN + "[" + ChatFormatting.GREEN + "+" + ChatFormatting.DARK_GREEN + "] " + ChatFormatting.GREEN + getName(), hashCode());
     }
 
     public void onDisable(){
         MinecraftForge.EVENT_BUS.unregister(this);
         if(nullCheck()) return;
-        ChatUtils.tempMessage(getName() + " disabled", 1);
+        ChatUtils.tempMessage(ChatFormatting.DARK_RED + "[" + ChatFormatting.RED + "-" + ChatFormatting.DARK_RED + "] " + ChatFormatting.RED + getName(), hashCode());
     }
 
     public void add(Setting... setting){
