@@ -19,13 +19,13 @@ public class ChatUtils implements Globals {
         */
         switch (code){
             case 1:
-                itc = new TextComponentString(chatPrefix + ChatFormatting.RED + message + ChatFormatting.RESET);
+                itc = new TextComponentString(ChatFormatting.RED + message + ChatFormatting.RESET);
                 break;
             case 2:
-                itc = new TextComponentString(chatPrefix + ChatFormatting.GREEN + message + ChatFormatting.RESET);
+                itc = new TextComponentString(ChatFormatting.GREEN + message + ChatFormatting.RESET);
                 break;
             case 3:
-                itc = new TextComponentString(chatPrefix + ChatFormatting.YELLOW + message + ChatFormatting.RESET);
+                itc = new TextComponentString(ChatFormatting.YELLOW + message + ChatFormatting.RESET);
                 break;
         }
         mc.ingameGUI.getChatGUI().printChatMessageWithOptionalDeletion(itc, 9999);
