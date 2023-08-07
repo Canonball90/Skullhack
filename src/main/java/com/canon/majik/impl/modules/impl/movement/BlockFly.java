@@ -15,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 public class BlockFly extends Module {
 
     BooleanSetting tower = setting("Tower", true);
+    BooleanSetting packet = setting("Packet", true);
 
     public BlockFly(String name, Category category) {
         super(name, category);
@@ -26,7 +27,7 @@ public class BlockFly extends Module {
         if(nullCheck()) return;
         pos = new BlockPos(mc.player.posX,mc.player.posY-1, mc.player.posZ);
         if(isAir(pos)){
-            mc.player.connection.sendPacket(new CPacketPlayerTryUseItemOnBlock(pos, EnumFacing.UP, EnumHand.MAIN_HAND,0,0,0));
+            PlayerUtils.placeBlock(pos,EnumFacing.UP,EnumHand.MAIN_HAND,packet.getValue());
         }
         event.setCancelled(true);
         if(tower.getValue()){
