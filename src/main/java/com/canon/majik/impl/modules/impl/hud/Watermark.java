@@ -12,13 +12,13 @@ public class Watermark extends Module {
 
     ColorSetting color = setting("Color", new TColor(255,0,0));
 
-    public Watermark(String name, Category category) {
-        super(name, category);
+    public Watermark(String name) {
+        super(name);
     }
 
     @EventListener
     public void onRender(Render2DEvent event){
         if(nullCheck()) return;
-        mc.fontRenderer.drawString(Globals.name, 10, 10, color.getValue().getRGB());
+        mc.fontRenderer.drawString(Globals.name, x.getValue().intValue(), y.getValue().intValue(), color.getValue().getRGB());
     }
 }

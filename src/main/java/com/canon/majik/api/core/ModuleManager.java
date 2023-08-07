@@ -8,6 +8,7 @@ import com.canon.majik.impl.modules.impl.client.ClickGui;
 import com.canon.majik.impl.modules.impl.client.HudEditor;
 import com.canon.majik.impl.modules.impl.combat.KillAura;
 import com.canon.majik.impl.modules.impl.hud.Watermark;
+import com.canon.majik.impl.modules.impl.misc.MultiTask;
 import com.canon.majik.impl.modules.impl.movement.*;
 import com.canon.majik.impl.modules.impl.render.ViewModel;
 import net.minecraftforge.common.MinecraftForge;
@@ -34,10 +35,13 @@ public class ModuleManager implements Globals {
                 new HudEditor("HudEditor", Category.CLIENT),
 
                 //Hud
-                new Watermark("Watermark", Category.HUD),
+                new Watermark("Watermark"),
 
                 //Combat
                 new KillAura("KillAura", Category.COMBAT),
+
+                //Misc
+                new MultiTask("MultiTask", Category.MISC),
 
                 //Render
                 new ViewModel("ViewModel", Category.RENDER),

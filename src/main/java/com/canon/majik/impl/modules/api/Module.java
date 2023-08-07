@@ -23,6 +23,8 @@ public class Module implements Globals {
     private int key;
     private Category category;
     ArrayList<Setting> settings = new ArrayList<>();
+    public NumberSetting x = new NumberSetting("X", 10, 0, 1000, this);
+    public NumberSetting y = new NumberSetting("Y", 10, 0, 1000, this);
 
     public Module(String name, Category category){
         this.name = name;
@@ -33,6 +35,12 @@ public class Module implements Globals {
         this.name = name;
         this.key = key;
         this.category = category;
+    }
+
+    public Module(String name){
+        this.name = name;
+        this.category = Category.HUD;
+        add(x,y);
     }
 
     public Module(String name, String description, int key, Category category){
