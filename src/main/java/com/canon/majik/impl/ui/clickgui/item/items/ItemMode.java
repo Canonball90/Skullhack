@@ -2,6 +2,7 @@ package com.canon.majik.impl.ui.clickgui.item.items;
 
 import com.canon.majik.api.core.Initializer;
 import com.canon.majik.api.utils.render.RenderUtils;
+import com.canon.majik.impl.modules.impl.client.ClickGui;
 import com.canon.majik.impl.setting.settings.ModeSetting;
 import com.canon.majik.impl.ui.clickgui.item.Item;
 
@@ -18,6 +19,7 @@ public class ItemMode extends Item<ModeSetting> {
         float y = this.y + offset;
 
         RenderUtils.rect(x, y, width, height, 0x80000000);
+        RenderUtils.rect(x,y,width - 99,height, ClickGui.instance.color.getValue().getRGB());
         mc.fontRenderer.drawStringWithShadow(getObject().getName() + ": " + getObject().getValue(), x + 5, y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f, -1);
 
         return height;

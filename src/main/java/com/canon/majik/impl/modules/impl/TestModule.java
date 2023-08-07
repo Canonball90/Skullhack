@@ -10,7 +10,7 @@ import org.lwjgl.input.Keyboard;
 public class TestModule extends Module {
 
     public TestModule() {
-        super("TestModule", Keyboard.KEY_R, Category.CLIENT);
+        super("TestModule", 0, Category.CLIENT);
     }
 
     @Override
