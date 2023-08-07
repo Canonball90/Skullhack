@@ -8,8 +8,8 @@ import com.canon.majik.impl.modules.impl.client.ClickGui;
 import com.canon.majik.impl.modules.impl.client.HudEditor;
 import com.canon.majik.impl.modules.impl.combat.KillAura;
 import com.canon.majik.impl.modules.impl.hud.Watermark;
-import com.canon.majik.impl.modules.impl.movement.BlockFly;
-import com.canon.majik.impl.modules.impl.movement.Flight;
+import com.canon.majik.impl.modules.impl.movement.*;
+import com.canon.majik.impl.modules.impl.render.ViewModel;
 import net.minecraftforge.common.MinecraftForge;
 import org.lwjgl.input.Keyboard;
 
@@ -28,13 +28,26 @@ public class ModuleManager implements Globals {
 
     public void initModule(){
         modules.addAll(Arrays.asList(
+                //Client
                 new TestModule(),
                 new ClickGui("ClickGui", Keyboard.KEY_RSHIFT, Category.CLIENT),
                 new HudEditor("HudEditor", Category.CLIENT),
+
+                //Hud
                 new Watermark("Watermark", Category.HUD),
+
+                //Combat
                 new KillAura("KillAura", Category.COMBAT),
+
+                //Render
+                new ViewModel("ViewModel", Category.RENDER),
+
+                //Movement
                 new Flight("Flight", Category.MOVEMENT),
-                new BlockFly("BlockFly", Category.MOVEMENT)
+                new BlockFly("BlockFly", Category.MOVEMENT),
+                new Velocity("Velocity", Category.MOVEMENT),
+                new Sprint("Sprint", Category.MOVEMENT),
+                new Step("Step", Category.MOVEMENT)
         ));
     }
 
