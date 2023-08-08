@@ -4,7 +4,6 @@ import com.canon.majik.api.event.eventBus.EventListener;
 import com.canon.majik.api.event.events.Render2DEvent;
 import com.canon.majik.api.utils.Globals;
 import com.canon.majik.api.utils.client.TColor;
-import com.canon.majik.impl.modules.api.Category;
 import com.canon.majik.impl.modules.api.Module;
 import com.canon.majik.impl.setting.settings.ColorSetting;
 

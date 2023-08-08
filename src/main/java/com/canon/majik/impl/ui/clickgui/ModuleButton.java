@@ -1,6 +1,8 @@
 package com.canon.majik.impl.ui.clickgui;
 
 import com.canon.majik.api.utils.render.RenderUtils;
+import com.canon.majik.api.utils.render.animate.Animation;
+import com.canon.majik.api.utils.render.animate.Easing;
 import com.canon.majik.impl.modules.api.Module;
 import com.canon.majik.impl.modules.impl.client.ClickGui;
 import com.canon.majik.impl.setting.Setting;
@@ -25,6 +27,7 @@ public class ModuleButton {
     private int offset;
     private boolean open;
     private final List<Item<?>> items = new ArrayList<>();
+    Animation animation = new Animation(500, false, Easing.LINEAR);
 
     public ModuleButton(Module module, int x, int y, int width, int height, Minecraft mc) {
         this.module = module;
@@ -54,10 +57,11 @@ public class ModuleButton {
         RenderUtils.rect(x, y, width, height, 0x80000000);
         mc.fontRenderer.drawStringWithShadow(module.getName(), x + 3, y + (height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f), this.module.isEnabled() ? ClickGui.instance.color.getValue().getRGB() : -1);
 
+        animation.setState(open);
         int offsets = height;
-        if (open) {
+        if(open || animation.getAnimationFactor() > 0) {
             for (Item<?> item : items) {
-                offsets += item.drawScreen(mouseX, mouseY, partialTicks, offsets + offset);
+                offsets += item.drawScreen(mouseX, mouseY, partialTicks, offsets + offset) * animation.getAnimationFactor();
             }
         }
 

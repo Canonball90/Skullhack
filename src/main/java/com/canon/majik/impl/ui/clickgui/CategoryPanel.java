@@ -2,6 +2,8 @@ package com.canon.majik.impl.ui.clickgui;
 
 import com.canon.majik.api.core.Initializer;
 import com.canon.majik.api.utils.render.RenderUtils;
+import com.canon.majik.api.utils.render.animate.Animation;
+import com.canon.majik.api.utils.render.animate.Easing;
 import com.canon.majik.impl.modules.api.Category;
 import com.canon.majik.impl.modules.api.Module;
 import com.canon.majik.impl.modules.impl.client.ClickGui;
@@ -18,6 +20,7 @@ public class CategoryPanel {
     private final int height;
     private final Minecraft mc;
     private final List<ModuleButton> moduleButtons = new ArrayList<>();
+    Animation animation = new Animation(500, false, Easing.LINEAR);
     private boolean open = true;
 
     public CategoryPanel(Category category, int x, int y, int width, int height, Minecraft mc) {
@@ -41,11 +44,11 @@ public class CategoryPanel {
                 x + width / 2f - mc.fontRenderer.getStringWidth(category.name()) / 2f,
                 y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f,
                 -1);
-
-        if (this.open) {
-            int offset = height;
+        animation.setState(open);
+        if(open || animation.getAnimationFactor() > 0) {
+            int offset = (height);
             for (ModuleButton moduleButton : this.moduleButtons) {
-                offset += moduleButton.drawScreen(mouseX, mouseY, partialTicks, offset);
+                offset += moduleButton.drawScreen(mouseX, mouseY, partialTicks, offset) * animation.getAnimationFactor();
             }
         }
     }
@@ -53,7 +56,9 @@ public class CategoryPanel {
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         if (this.open) moduleButtons.forEach(moduleButton -> moduleButton.mouseClicked(mouseX, mouseY, mouseButton));
 
-        if (bounding(mouseX, mouseY) && mouseButton == 1) this.open = !this.open;
+        if (bounding(mouseX, mouseY) && mouseButton == 1) {
+            this.open = !this.open;
+        }
     }
 
     public void keyTyped(char typedChar, int keyCode) {
