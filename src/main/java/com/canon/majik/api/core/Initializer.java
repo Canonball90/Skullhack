@@ -16,6 +16,7 @@ public class Initializer implements Globals {
     public static ModuleManager moduleManager;
     public static ForgeManager forgeManager;
     public static EventBus eventBus;
+    public static CommandManager commandManager;
     ProgressManager progressManager = new ProgressManager();
 
     public static TurokFont CFont = new TurokFont(new Font("Verdana", 0, 16), true, true);
@@ -33,6 +34,8 @@ public class Initializer implements Globals {
         progressManager.push("Init ForgeManager", 2);
         eventBus = new EventBus();
         progressManager.push("Init EventBus", 3);
+        commandManager = new CommandManager();
+        progressManager.push("CommandManager EventBus", 4);
     }
 
     public void postInit(){
