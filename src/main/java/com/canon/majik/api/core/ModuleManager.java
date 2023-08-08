@@ -51,7 +51,10 @@ public class ModuleManager implements Globals {
                 new BlockFly("BlockFly", Category.MOVEMENT),
                 new Velocity("Velocity", Category.MOVEMENT),
                 new Sprint("Sprint", Category.MOVEMENT),
-                new Step("Step", Category.MOVEMENT)
+                new Step("Step", Category.MOVEMENT),
+                new Speed("Speed", Category.MOVEMENT),
+                new FastStop("FastStop", Category.MOVEMENT),
+                new NoSlow("NoSlow", Category.MOVEMENT)
         ));
     }
 
