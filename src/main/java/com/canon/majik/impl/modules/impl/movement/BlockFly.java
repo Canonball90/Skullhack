@@ -7,7 +7,7 @@ import com.canon.majik.impl.modules.api.Category;
 import com.canon.majik.impl.modules.api.Module;
 import com.canon.majik.impl.setting.settings.BooleanSetting;
 import net.minecraft.init.Blocks;
-import net.minecraft.network.play.client.CPacketPlayerTryUseItemOnBlock;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
@@ -26,7 +26,7 @@ public class BlockFly extends Module {
     public void onMove(MoveEvent event){
         if(nullCheck()) return;
         pos = new BlockPos(mc.player.posX,mc.player.posY-1, mc.player.posZ);
-        if(isAir(pos)){
+        if(isAir(pos) && mc.player.inventory.getCurrentItem().getItem() instanceof ItemBlock){
             PlayerUtils.placeBlock(pos,EnumFacing.UP,EnumHand.MAIN_HAND,packet.getValue());
         }
         event.setCancelled(true);

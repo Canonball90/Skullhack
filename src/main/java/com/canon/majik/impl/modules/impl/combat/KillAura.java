@@ -9,6 +9,9 @@ import com.canon.majik.impl.setting.settings.NumberSetting;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemAxe;
+import net.minecraft.item.ItemSword;
 import net.minecraft.network.play.client.CPacketAnimation;
 import net.minecraft.network.play.client.CPacketUseEntity;
 import net.minecraft.util.EnumHand;
@@ -21,6 +24,7 @@ public class KillAura extends Module {
     BooleanSetting coolDown = setting("CoolDown", false);
     BooleanSetting packet = setting("Packet", false);
     NumberSetting range = setting("Range", 5, 1, 6);
+    BooleanSetting swordCheck = setting("SwordCheck", false);
 
     public KillAura(String name, Category category) {
         super(name, category);
@@ -40,8 +44,24 @@ public class KillAura extends Module {
 
         if(target != null){
             if(target.isEntityAlive()){
-                attack(coolDown.getValue(),packet.getValue());
+                if(swordCheck.getValue()){
+                    if(weaponCheck(mc.player.inventory.getCurrentItem().getItem())){
+                        attack(coolDown.getValue(),packet.getValue());
+                    }
+                }else {
+                    attack(coolDown.getValue(),packet.getValue());
+                }
             }
+        }
+    }
+
+    public boolean weaponCheck(Item item){
+        if(item instanceof ItemSword){
+            return true;
+        }else if(item instanceof ItemAxe){
+            return true;
+        }else{
+            return false;
         }
     }
 

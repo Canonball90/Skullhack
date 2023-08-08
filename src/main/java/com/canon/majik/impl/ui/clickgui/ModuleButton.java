@@ -58,13 +58,12 @@ public class ModuleButton {
         mc.fontRenderer.drawStringWithShadow(module.getName(), x + 3, y + (height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f), this.module.isEnabled() ? ClickGui.instance.color.getValue().getRGB() : -1);
 
         animation.setState(open);
-        int offsets = height;
+        int offsets = (int) (height);
         if(open || animation.getAnimationFactor() > 0) {
             for (Item<?> item : items) {
                 offsets += item.drawScreen(mouseX, mouseY, partialTicks, offsets + offset) * animation.getAnimationFactor();
             }
         }
-
         return offsets;
     }
 

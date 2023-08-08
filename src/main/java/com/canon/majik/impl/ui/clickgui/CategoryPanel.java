@@ -20,7 +20,7 @@ public class CategoryPanel {
     private final int height;
     private final Minecraft mc;
     private final List<ModuleButton> moduleButtons = new ArrayList<>();
-    Animation animation = new Animation(500, false, Easing.LINEAR);
+    Animation animation = new Animation(2000, false, Easing.LINEAR);
     private boolean open = true;
 
     public CategoryPanel(Category category, int x, int y, int width, int height, Minecraft mc) {
@@ -39,18 +39,19 @@ public class CategoryPanel {
     }
 
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        animation.setState(open);
+        int offset = (int) (height);
+        RenderUtils.invokeScissor(x, y, (x+width), (float) (200 * animation.getAnimationFactor()));
+        for (ModuleButton moduleButton : this.moduleButtons) {
+            offset += moduleButton.drawScreen(mouseX, mouseY, partialTicks, offset);
+        }
+        RenderUtils.releaseScissor();
+
         RenderUtils.rect(x, y, width, height, ClickGui.instance.color.getValue().getRGB());
         mc.fontRenderer.drawStringWithShadow(category.name(),
                 x + width / 2f - mc.fontRenderer.getStringWidth(category.name()) / 2f,
                 y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f,
                 -1);
-        animation.setState(open);
-        if(open || animation.getAnimationFactor() > 0) {
-            int offset = (height);
-            for (ModuleButton moduleButton : this.moduleButtons) {
-                offset += moduleButton.drawScreen(mouseX, mouseY, partialTicks, offset) * animation.getAnimationFactor();
-            }
-        }
     }
 
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {

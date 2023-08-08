@@ -8,6 +8,7 @@ import com.canon.majik.impl.modules.impl.client.ClickGui;
 import com.canon.majik.impl.modules.impl.client.HudEditor;
 import com.canon.majik.impl.modules.impl.combat.KillAura;
 import com.canon.majik.impl.modules.impl.hud.Watermark;
+import com.canon.majik.impl.modules.impl.misc.FastUse;
 import com.canon.majik.impl.modules.impl.misc.MultiTask;
 import com.canon.majik.impl.modules.impl.movement.*;
 import com.canon.majik.impl.modules.impl.render.ViewModel;
@@ -42,6 +43,7 @@ public class ModuleManager implements Globals {
 
                 //Misc
                 new MultiTask("MultiTask", Category.MISC),
+                new FastUse("FastUse", Category.MISC),
 
                 //Render
                 new ViewModel("ViewModel", Category.RENDER),
