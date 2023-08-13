@@ -6,6 +6,8 @@ import com.canon.majik.impl.setting.settings.BooleanSetting;
 import com.canon.majik.impl.setting.settings.NumberSetting;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.EnumHand;
+import net.minecraftforge.client.event.EntityViewRenderEvent;
+import net.minecraftforge.client.event.FOVUpdateEvent;
 import net.minecraftforge.client.event.RenderSpecificHandEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
@@ -31,11 +33,15 @@ public class ViewModel extends Module {
         if(invisible.getValue()){
             event.setCanceled(true);
         }
-        mc.gameSettings.fovSetting = fov.getValue().floatValue();
         if(event.getHand() == EnumHand.MAIN_HAND){
             GlStateManager.translate(right_x.getValue().floatValue(),right_y.getValue().floatValue(),right_z.getValue().floatValue());
         }else if(event.getHand() == EnumHand.OFF_HAND){
             GlStateManager.translate(left_x.getValue().floatValue(),left_y.getValue().floatValue(),left_z.getValue().floatValue());
         }
+    }
+
+    @SubscribeEvent
+    public void onFov(EntityViewRenderEvent.FOVModifier event){
+        event.setFOV(fov.getValue().floatValue());
     }
 }

@@ -15,10 +15,7 @@ import com.canon.majik.impl.modules.impl.misc.FakePlayer;
 import com.canon.majik.impl.modules.impl.misc.FastUse;
 import com.canon.majik.impl.modules.impl.misc.MultiTask;
 import com.canon.majik.impl.modules.impl.movement.*;
-import com.canon.majik.impl.modules.impl.render.FullBright;
-import com.canon.majik.impl.modules.impl.render.HoleESP;
-import com.canon.majik.impl.modules.impl.render.TimeChanger;
-import com.canon.majik.impl.modules.impl.render.ViewModel;
+import com.canon.majik.impl.modules.impl.render.*;
 import net.minecraftforge.common.MinecraftForge;
 import org.lwjgl.input.Keyboard;
 
@@ -61,6 +58,7 @@ public class ModuleManager implements Globals {
                 new FullBright("FullBright", Category.RENDER),
                 new TimeChanger("TimeChanger", Category.RENDER),
                 new HoleESP("HoleESP", Category.RENDER),
+                new FogColor("FogColor", Category.RENDER),
 
                 //Movement
                 new Flight("Flight", Category.MOVEMENT),
