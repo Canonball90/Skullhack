@@ -22,6 +22,7 @@ public class Initializer implements Globals {
     public static EventBus eventBus;
     public static CommandManager commandManager;
     public static RotationManager rotationManager;
+    public static PlayerManager playerManager;
     private List<Hooker> hooks;
     ProgressManager progressManager = new ProgressManager();
 
@@ -49,6 +50,8 @@ public class Initializer implements Globals {
         progressManager.push("Init CommandManager", 4);
         rotationManager = new RotationManager();
         progressManager.push("Init RotationManager", 4);
+        playerManager = new PlayerManager();
+        progressManager.push("Init PlayerManager", 5);
         hooks.forEach(Hooker::init);
     }
 
