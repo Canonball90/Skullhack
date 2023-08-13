@@ -19,7 +19,7 @@ public class ItemNumber extends Item<NumberSetting> {
         float y = offset + this.y;
 
         RenderUtils.rect(x, y, width, height, 0x80000000);
-        RenderUtils.rect(x,y,width - 99,height,ClickGui.instance.color.getValue().getRGB());
+        RenderUtils.rect(x,y,width - 129,height,ClickGui.instance.color.getValue().getRGB());
         float drawWidth = (getObject().getValue().floatValue() - getObject().getMin().floatValue()) / (getObject().getMax().floatValue() - getObject().getMin().floatValue());
         RenderUtils.rect(x, y, width * drawWidth, height, ClickGui.instance.color.getValue().getRGB());
         String text = getObject().getName() + " " + getObject().getValue();

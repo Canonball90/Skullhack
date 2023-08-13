@@ -24,6 +24,7 @@ import java.util.HashSet;
 public class HoleFill extends Module {
 
     NumberSetting holeRadius = setting("Hole Radius", 6.0f, 0.0f, 6f);
+    NumberSetting delay = setting("Delay", 6.0f, 0.0f, 500f);
     BooleanSetting packet = setting("Packet", true);
     BooleanSetting rotate = setting("Rotate", true);
 
@@ -32,16 +33,24 @@ public class HoleFill extends Module {
     }
     HashSet<BlockPos> holes = new HashSet<>();
     Rotation spoofed = new Rotation(0,0);
+    private long time;
 
     @EventListener
     public void onTick(PlayerUpdateEvent event){
         if(nullCheck()) return;
         if (!holes.isEmpty())
             holes.forEach(pos -> {
-                if(rotate.getValue()){
-                    rotateOnly(event, new Vec3d(pos));
+                if (System.currentTimeMillis() - time > delay.getValue().floatValue()) {
+                    if (rotate.getValue()) {
+                        rotateOnly(event, new Vec3d(pos));
+                    }
+                    if (packet.getValue()) {
+                        mc.getConnection().getNetworkManager().channel().writeAndFlush(new CPacketPlayerTryUseItemOnBlock(pos, EnumFacing.UP, EnumHand.MAIN_HAND, 0, 0, 0));
+                    } else {
+                        mc.playerController.processRightClickBlock(mc.player, mc.world, pos, EnumFacing.UP, new Vec3d(pos), EnumHand.MAIN_HAND);
+                    }
                 }
-                mc.getConnection().getNetworkManager().channel().writeAndFlush(new CPacketPlayerTryUseItemOnBlock(pos, EnumFacing.UP, EnumHand.MAIN_HAND, 0, 0, 0));
+                time = System.currentTimeMillis();
             });
 
         if (!holes.isEmpty())

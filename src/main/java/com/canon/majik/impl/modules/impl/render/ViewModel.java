@@ -20,6 +20,7 @@ public class ViewModel extends Module {
     NumberSetting left_z = setting("LeftZ", 0, -2, 2);
 
     BooleanSetting invisible = setting("InvisibleHands", false);
+    NumberSetting fov = setting("FOV", 130, 0, 200);
 
     public ViewModel(String name, Category category) {
         super(name, category);
@@ -30,6 +31,7 @@ public class ViewModel extends Module {
         if(invisible.getValue()){
             event.setCanceled(true);
         }
+        mc.gameSettings.fovSetting = fov.getValue().floatValue();
         if(event.getHand() == EnumHand.MAIN_HAND){
             GlStateManager.translate(right_x.getValue().floatValue(),right_y.getValue().floatValue(),right_z.getValue().floatValue());
         }else if(event.getHand() == EnumHand.OFF_HAND){

@@ -30,7 +30,7 @@ public class ItemColor extends Item<ColorSetting> {
         int y = this.y + offset;
 
         RenderUtils.rect(x, y, width, open ? height+width:height, 0x80000000);
-        RenderUtils.rect(x,y,width - 99,open ? height+width:height, ClickGui.instance.color.getValue().getRGB());
+        RenderUtils.rect(x,y,width - 129,open ? height+width:height, ClickGui.instance.color.getValue().getRGB());
         RenderUtils.rect(x + 2, y + 2, height - 4, height - 4, getObject().getValue().hashCode());
         mc.fontRenderer.drawStringWithShadow(getObject().getName(), x + height + 5, y + height / 2F - mc.fontRenderer.FONT_HEIGHT / 2F, -1);
         if(open){

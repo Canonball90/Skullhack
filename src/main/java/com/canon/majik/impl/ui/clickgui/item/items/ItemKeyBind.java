@@ -19,7 +19,7 @@ public class ItemKeyBind extends Item<Module> {
         float y = this.y + offset;
 
         RenderUtils.rect(x, y, width, height, 0x80000000);
-        RenderUtils.rect(x,y,width - 99,height, ClickGui.instance.color.getValue().getRGB());
+        RenderUtils.rect(x,y,width - 129,height, ClickGui.instance.color.getValue().getRGB());
         mc.fontRenderer.drawStringWithShadow(pendingKey ? "PressKey..." : "Bind [" + Keyboard.getKeyName(getObject().getKey()) + "]",
                 x + 5,
                 y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f,
