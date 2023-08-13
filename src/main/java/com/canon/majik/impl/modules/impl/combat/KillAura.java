@@ -29,11 +29,13 @@ public class KillAura extends Module {
     NumberSetting range = setting("Range", 5, 1, 6);
     BooleanSetting swordCheck = setting("SwordCheck", false);
     Rotation spoofed = new Rotation(0,0);
+    public static KillAura instance;
 
     public KillAura(String name, Category category) {
         super(name, category);
+        instance = this;
     }
-    Entity target;
+    public Entity target;
 
     @EventListener
     public void onUpdate(PlayerUpdateEvent event){

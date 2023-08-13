@@ -7,13 +7,17 @@ import com.canon.majik.impl.modules.impl.TestModule;
 import com.canon.majik.impl.modules.impl.client.ClickGui;
 import com.canon.majik.impl.modules.impl.client.HudEditor;
 import com.canon.majik.impl.modules.impl.combat.AutoCrystal;
+import com.canon.majik.impl.modules.impl.combat.HoleFill;
 import com.canon.majik.impl.modules.impl.combat.KillAura;
+import com.canon.majik.impl.modules.impl.hud.TargetHud;
 import com.canon.majik.impl.modules.impl.hud.Watermark;
 import com.canon.majik.impl.modules.impl.misc.FakePlayer;
 import com.canon.majik.impl.modules.impl.misc.FastUse;
 import com.canon.majik.impl.modules.impl.misc.MultiTask;
 import com.canon.majik.impl.modules.impl.movement.*;
 import com.canon.majik.impl.modules.impl.render.FullBright;
+import com.canon.majik.impl.modules.impl.render.HoleESP;
+import com.canon.majik.impl.modules.impl.render.TimeChanger;
 import com.canon.majik.impl.modules.impl.render.ViewModel;
 import net.minecraftforge.common.MinecraftForge;
 import org.lwjgl.input.Keyboard;
@@ -40,10 +44,12 @@ public class ModuleManager implements Globals {
 
                 //Hud
                 new Watermark("Watermark"),
+                new TargetHud("TargetHud"),
 
                 //Combat
                 new KillAura("KillAura", Category.COMBAT),
                 new AutoCrystal("AutoCrystal", Category.COMBAT),
+                new HoleFill("HoleFill", Category.COMBAT),
 
                 //Misc
                 new MultiTask("MultiTask", Category.MISC),
@@ -53,6 +59,8 @@ public class ModuleManager implements Globals {
                 //Render
                 new ViewModel("ViewModel", Category.RENDER),
                 new FullBright("FullBright", Category.RENDER),
+                new TimeChanger("TimeChanger", Category.RENDER),
+                new HoleESP("HoleESP", Category.RENDER),
 
                 //Movement
                 new Flight("Flight", Category.MOVEMENT),

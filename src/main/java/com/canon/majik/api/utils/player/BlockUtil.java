@@ -31,6 +31,33 @@ import java.util.List;
 
 public class BlockUtil implements Globals {
 
+    public enum AirMode {
+        NoAir,
+        AirOnly,
+        Ignored
+    }
+
+    public static List<BlockPos> getBlocksInRadius(double radius, AirMode airMode) {
+        ArrayList<BlockPos> posList = new ArrayList<>();
+        BlockPos pos = new BlockPos(Math.floor(mc.player.posX), Math.floor(mc.player.posY), Math.floor(mc.player.posZ));
+        for (int x = pos.getX() - (int) radius; x <= pos.getX() + radius; ++x) {
+            for (int y = pos.getY() - (int) radius; y < pos.getY() + radius; ++y) {
+                for (int z = pos.getZ() - (int) radius; z <= pos.getZ() + radius; ++z) {
+                    double distance = (pos.getX() - x) * (pos.getX() - x) + (pos.getZ() - z) * (pos.getZ() - z) + (pos.getY() - y) * (pos.getY() - y);
+                    BlockPos position = new BlockPos(x, y, z);
+                    if (distance < radius * radius) {
+                        if (airMode.equals(AirMode.NoAir) && mc.world.getBlockState(position).getBlock().equals(Blocks.AIR))
+                            continue;
+                        if (airMode.equals(AirMode.AirOnly) && !mc.world.getBlockState(position).getBlock().equals(Blocks.AIR))
+                            continue;
+                        posList.add(position);
+                    }
+                }
+            }
+        }
+        return posList;
+    }
+
     public static boolean valid(final BlockPos pos) {
         return mc.world.getBlockState(pos.up()).getBlock().equals(Blocks.AIR)
                 && mc.world.getBlockState(pos.up().up()).getBlock().equals(Blocks.AIR)

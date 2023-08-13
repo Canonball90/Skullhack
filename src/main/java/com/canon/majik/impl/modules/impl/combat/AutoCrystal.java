@@ -53,16 +53,18 @@ public class AutoCrystal extends Module {
     private final BooleanSetting inhibit = setting("Inhibit", false);
     private final BooleanSetting autoSwitch = setting("AutoSwitch", true);
     private final ColorSetting color = setting("Color", new TColor(255,0,0,100));
+    public static AutoCrystal instance;
 
     public AutoCrystal(String name, Category category) {
         super(name, category);
+        instance = this;
     }
     private final Map<Integer, Long> breakMap = new ConcurrentHashMap<>();
     ArrayList<EntityEnderCrystal> crystals = new ArrayList<>();
     Rotation spoofed = new Rotation(0,0);
     private BlockPos currentPos;
     private BlockPos placedPos;
-    private EntityPlayer targetPlayer;
+    public EntityPlayer targetPlayer;
     private long placeTime;
     private long breakTime;
     private EnumHand enumHand;
