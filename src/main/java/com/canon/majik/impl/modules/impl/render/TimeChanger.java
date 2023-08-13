@@ -14,6 +14,12 @@ public class TimeChanger extends Module {
         super(name, category);
     }
 
+    @Override
+    public void onEnable() {
+        mc.world.setWorldTime(time.getValue().intValue());
+        super.onEnable();
+    }
+
     @EventListener
     public void onTick(TickEvent event){
         if(nullCheck()) return;

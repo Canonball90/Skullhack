@@ -11,6 +11,7 @@ import com.canon.majik.impl.modules.api.Module;
 import com.canon.majik.impl.setting.settings.BooleanSetting;
 import com.canon.majik.impl.setting.settings.NumberSetting;
 import net.minecraft.init.Blocks;
+import net.minecraft.network.play.client.CPacketAnimation;
 import net.minecraft.network.play.client.CPacketHeldItemChange;
 import net.minecraft.network.play.client.CPacketPlayerTryUseItemOnBlock;
 import net.minecraft.util.EnumFacing;
@@ -24,7 +25,7 @@ import java.util.HashSet;
 public class HoleFill extends Module {
 
     NumberSetting holeRadius = setting("Hole Radius", 6.0f, 0.0f, 6f);
-    NumberSetting delay = setting("Delay", 6.0f, 0.0f, 500f);
+    NumberSetting delay = setting("Delay", 6.0f, 0.0f, 50f);
     BooleanSetting packet = setting("Packet", true);
     BooleanSetting rotate = setting("Rotate", true);
 
@@ -46,8 +47,10 @@ public class HoleFill extends Module {
                     }
                     if (packet.getValue()) {
                         mc.getConnection().getNetworkManager().channel().writeAndFlush(new CPacketPlayerTryUseItemOnBlock(pos, EnumFacing.UP, EnumHand.MAIN_HAND, 0, 0, 0));
+                        mc.player.swingArm(EnumHand.MAIN_HAND);
                     } else {
                         mc.playerController.processRightClickBlock(mc.player, mc.world, pos, EnumFacing.UP, new Vec3d(pos), EnumHand.MAIN_HAND);
+                        mc.player.swingArm(EnumHand.MAIN_HAND);
                     }
                 }
                 time = System.currentTimeMillis();

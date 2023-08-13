@@ -72,6 +72,7 @@ public class AutoCrystal extends Module {
     @Override
     public void onDisable() {
         crystals.clear();
+        super.onDisable();
     }
 
     @EventListener
