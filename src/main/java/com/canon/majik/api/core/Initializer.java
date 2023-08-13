@@ -1,8 +1,9 @@
 package com.canon.majik.api.core;
 
 import com.canon.majik.api.event.eventBus.EventBus;
-import com.canon.majik.api.hook.Hooker;
-import com.canon.majik.api.hook.TitleHook;
+import com.canon.majik.impl.hook.ConfigHook;
+import com.canon.majik.impl.hook.Hooker;
+import com.canon.majik.impl.hook.TitleHook;
 import com.canon.majik.api.utils.Globals;
 import com.canon.majik.api.utils.turok.render.font.TurokFont;
 import net.minecraftforge.fml.common.ProgressManager;
@@ -30,7 +31,13 @@ public class Initializer implements Globals {
     }
 
     public void init(){
+        hooks = Arrays.asList(
+                new TitleHook(),
+                new ConfigHook()
+        );
         logger.info("Init");
+        Thread exitThread = new Thread(() -> hooks.forEach(Hooker::unInit));
+        Runtime.getRuntime().addShutdownHook(exitThread);
         moduleManager = new ModuleManager();
         progressManager.push("Init ModuleManager", 1);
         forgeManager = new ForgeManager();
@@ -39,13 +46,11 @@ public class Initializer implements Globals {
         progressManager.push("Init EventBus", 3);
         commandManager = new CommandManager();
         progressManager.push("CommandManager EventBus", 4);
+        hooks.forEach(Hooker::init);
     }
 
     public void postInit(){
-        hooks = Arrays.asList(
-                new TitleHook()
-        );
-        hooks.forEach(Hooker::init);
+
     }
 
 }

@@ -1,5 +1,6 @@
 package com.canon.majik.impl.modules.impl.hud;
 
+import com.canon.majik.api.core.Initializer;
 import com.canon.majik.api.event.eventBus.EventListener;
 import com.canon.majik.api.event.events.Render2DEvent;
 import com.canon.majik.api.utils.Globals;
@@ -18,6 +19,6 @@ public class Watermark extends Module {
     @EventListener
     public void onRender(Render2DEvent event){
         if(nullCheck()) return;
-        mc.fontRenderer.drawString(Globals.name, x.getValue().intValue(), y.getValue().intValue(), color.getValue().getRGB());
+        Initializer.CFont.drawString(Globals.name, x.getValue().intValue(), y.getValue().intValue(), color.getValue().getRGB());
     }
 }

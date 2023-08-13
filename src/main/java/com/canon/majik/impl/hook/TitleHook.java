@@ -1,4 +1,4 @@
-package com.canon.majik.api.hook;
+package com.canon.majik.impl.hook;
 
 import com.canon.majik.api.core.Initializer;
 import com.canon.majik.api.event.eventBus.EventListener;
@@ -27,5 +27,10 @@ public class TitleHook implements Hooker{
             }
             time = System.currentTimeMillis();
         }
+    }
+
+    @Override
+    public void unInit() {
+
     }
 }

@@ -115,14 +115,14 @@ public class Module implements Globals {
     }
 
     public void onEnable(){
-        MinecraftForge.EVENT_BUS.register(this);
         if(nullCheck()) return;
+        MinecraftForge.EVENT_BUS.register(this);
         ChatUtils.tempMessage(ChatFormatting.DARK_GREEN + "[" + ChatFormatting.GREEN + "+" + ChatFormatting.DARK_GREEN + "] " + ChatFormatting.GREEN + getName(), 2);
     }
 
     public void onDisable(){
-        MinecraftForge.EVENT_BUS.unregister(this);
         if(nullCheck()) return;
+        MinecraftForge.EVENT_BUS.unregister(this);
         ChatUtils.tempMessage(ChatFormatting.DARK_RED + "[" + ChatFormatting.RED + "-" + ChatFormatting.DARK_RED + "] " + ChatFormatting.RED + getName(), 1);
     }
 
