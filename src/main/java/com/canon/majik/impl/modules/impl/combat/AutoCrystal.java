@@ -5,7 +5,9 @@ import com.canon.majik.api.event.events.PacketEvent;
 import com.canon.majik.api.event.events.PlayerUpdateEvent;
 import com.canon.majik.api.event.events.Render3DEvent;
 import com.canon.majik.api.utils.client.TColor;
+import com.canon.majik.api.utils.crystal.AutoCrystalThread;
 import com.canon.majik.api.utils.player.BlockUtil;
+import com.canon.majik.api.utils.player.PlayerUtils;
 import com.canon.majik.api.utils.player.rotation.Rotation;
 import com.canon.majik.api.utils.player.rotation.RotationUtil;
 import com.canon.majik.api.utils.render.RenderUtils;
@@ -37,7 +39,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class AutoCrystal extends Module {
 
-    private final ModeSetting mode = setting("Mode", "Sequential", "Sequential", "Adaptive");
     private final NumberSetting placeRange = setting("Place Range", 5.0f, 1.0f, 6.0f);
     private final NumberSetting placeWallRange = setting("Place Wall Range", 3.0f, 1.0f, 6.0f);
     private final NumberSetting breakRange = setting("BreakRange", 5.0f, 1.0f, 6.0f);
@@ -47,8 +48,10 @@ public class AutoCrystal extends Module {
     private final NumberSetting maximumDamage = setting("Maximum SelfDamage", 8.0f, 0.1f, 12.0f);
     private final NumberSetting placeDelay = setting("Place Delay", 0.0f, 0f, 500.0f);
     private final NumberSetting breakDelay = setting("Break Delay", 50.0f, 0f, 500.0f);
+    private final ModeSetting mode = setting("Mode", "Sequential", "Sequential", "Adaptive");
     private final ModeSetting setDead = setting("Set Dead", "Set Dead", "None", "Set Dead", "Remove", "Both");
     private final BooleanSetting inhibit = setting("Inhibit", false);
+    private final BooleanSetting autoSwitch = setting("AutoSwitch", true);
     private final ColorSetting color = setting("Color", new TColor(255,0,0,100));
 
     public AutoCrystal(String name, Category category) {
@@ -75,6 +78,29 @@ public class AutoCrystal extends Module {
         if (entityPlayer == null) {
             placedPos = null;
         } else {
+            int crystalSlot = mc.player.getHeldItemMainhand().getItem() == Items.END_CRYSTAL ? mc.player.inventory.currentItem : -1;
+            if (crystalSlot == -1) {
+                for (int l = 0; l < 9; ++l) {
+                    if (mc.player.inventory.getStackInSlot(l).getItem() == Items.END_CRYSTAL) {
+                        crystalSlot = l;
+                        break;
+                    }
+                }
+            }
+
+            boolean offhand = false;
+            if (mc.player.getHeldItemOffhand().getItem() == Items.END_CRYSTAL) {
+                offhand = true;
+            } else if (crystalSlot == -1) {
+                return;
+            }
+
+            if (!offhand && mc.player.inventory.currentItem != crystalSlot) {
+                if (autoSwitch.getValue()) {
+                    PlayerUtils.switchToSlot(crystalSlot);
+                }
+                return;
+            }
             final BlockPos pos = pos(entityPlayer);
             currentPos = pos;
             targetPlayer = entityPlayer;
@@ -264,6 +290,7 @@ public class AutoCrystal extends Module {
         final TreeMap<Float, BlockPos> map = new TreeMap<>();
 
         BlockUtil.getBlocksInRadius(targetRange.getValue().floatValue()).stream().filter(BlockUtil::valid).forEach(pos -> {
+            AutoCrystalThread.start(targetRange.getValue().floatValue(),true);
             if (mc.world.rayTraceBlocks(mc.player.getPositionVector().add(0, mc.player.eyeHeight, 0), new Vec3d(pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5), false, true, false) != null) {
                 if (mc.player.getDistance(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > placeWallRange.getValue().floatValue())
                     return;

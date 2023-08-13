@@ -1,6 +1,8 @@
 package com.canon.majik.api.utils.render;
 
+import com.canon.majik.api.core.Initializer;
 import com.canon.majik.api.utils.Globals;
+import com.canon.majik.impl.modules.impl.client.ClickGui;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
@@ -251,4 +253,11 @@ public class RenderUtils implements Globals {
         glPopMatrix();
     }
 
+    public static void drawString(final double scale, final String text,
+                                  final float x, final float y, final int color) {
+        GlStateManager.pushMatrix();
+        GlStateManager.scale(scale, scale, scale);
+        mc.fontRenderer.drawString(text, x, y, color, true);
+        GlStateManager.popMatrix();
+    }
 }

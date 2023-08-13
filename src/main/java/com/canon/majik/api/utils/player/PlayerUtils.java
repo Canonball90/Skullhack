@@ -1,6 +1,7 @@
 package com.canon.majik.api.utils.player;
 
 import com.canon.majik.api.utils.Globals;
+import net.minecraft.network.play.client.CPacketHeldItemChange;
 import net.minecraft.network.play.client.CPacketPlayerTryUseItemOnBlock;
 import net.minecraft.potion.Potion;
 import net.minecraft.util.EnumFacing;
@@ -75,5 +76,16 @@ public class PlayerUtils implements Globals {
             baseSpeed *= 1.0 + 0.2 * (amplifier + 1);
         }
         return baseSpeed;
+    }
+
+    public static void switchToSlot(int slot) {
+        if (slot == -1) {
+            return;
+        }
+        if (mc.getConnection() != null) {
+            mc.getConnection().getNetworkManager().channel().writeAndFlush(new CPacketHeldItemChange(slot));
+        }
+        mc.player.inventory.currentItem = slot;
+        mc.playerController.updateController();
     }
 }
