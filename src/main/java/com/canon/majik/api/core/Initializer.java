@@ -21,6 +21,7 @@ public class Initializer implements Globals {
     public static ForgeManager forgeManager;
     public static EventBus eventBus;
     public static CommandManager commandManager;
+    public static RotationManager rotationManager;
     private List<Hooker> hooks;
     ProgressManager progressManager = new ProgressManager();
 
@@ -45,7 +46,9 @@ public class Initializer implements Globals {
         eventBus = new EventBus();
         progressManager.push("Init EventBus", 3);
         commandManager = new CommandManager();
-        progressManager.push("CommandManager EventBus", 4);
+        progressManager.push("Init CommandManager", 4);
+        rotationManager = new RotationManager();
+        progressManager.push("Init RotationManager", 4);
         hooks.forEach(Hooker::init);
     }
 

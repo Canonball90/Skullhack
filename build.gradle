@@ -105,6 +105,7 @@ shadowJar {
         include(dependency('org.spongepowered:mixin'))
         include(dependency('club.minnced:java-discord-rpc'))
         include(dependency('com.googlecode.json-simple:json-simple:1.1.1'))
+        include(dependency(group: 'org.json', name: 'json', version: '20160810'))
     }
     exclude 'dummyThing'
     exclude 'LICENSE.txt'

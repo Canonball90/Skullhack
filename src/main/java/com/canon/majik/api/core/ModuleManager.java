@@ -6,8 +6,10 @@ import com.canon.majik.impl.modules.api.Module;
 import com.canon.majik.impl.modules.impl.TestModule;
 import com.canon.majik.impl.modules.impl.client.ClickGui;
 import com.canon.majik.impl.modules.impl.client.HudEditor;
+import com.canon.majik.impl.modules.impl.combat.AutoCrystal;
 import com.canon.majik.impl.modules.impl.combat.KillAura;
 import com.canon.majik.impl.modules.impl.hud.Watermark;
+import com.canon.majik.impl.modules.impl.misc.FakePlayer;
 import com.canon.majik.impl.modules.impl.misc.FastUse;
 import com.canon.majik.impl.modules.impl.misc.MultiTask;
 import com.canon.majik.impl.modules.impl.movement.*;
@@ -41,10 +43,12 @@ public class ModuleManager implements Globals {
 
                 //Combat
                 new KillAura("KillAura", Category.COMBAT),
+                new AutoCrystal("AutoCrystal", Category.COMBAT),
 
                 //Misc
                 new MultiTask("MultiTask", Category.MISC),
                 new FastUse("FastUse", Category.MISC),
+                new FakePlayer("FakePlayer", Category.MISC),
 
                 //Render
                 new ViewModel("ViewModel", Category.RENDER),

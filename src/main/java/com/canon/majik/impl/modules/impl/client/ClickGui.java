@@ -1,5 +1,6 @@
 package com.canon.majik.impl.modules.impl.client;
 
+import com.canon.majik.api.config.Config;
 import com.canon.majik.api.event.eventBus.EventListener;
 import com.canon.majik.api.event.events.TickEvent;
 import com.canon.majik.api.utils.client.TColor;
@@ -32,6 +33,7 @@ public class ClickGui extends Module {
         if(nullCheck()) return;
         if(Keyboard.isKeyDown(Keyboard.KEY_ESCAPE)){
             toggle();
+            Config.saveConfig();
         }
     }
 }

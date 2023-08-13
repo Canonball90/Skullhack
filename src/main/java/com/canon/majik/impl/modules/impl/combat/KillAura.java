@@ -1,7 +1,10 @@
 package com.canon.majik.impl.modules.impl.combat;
 
 import com.canon.majik.api.event.eventBus.EventListener;
+import com.canon.majik.api.event.events.PlayerUpdateEvent;
 import com.canon.majik.api.event.events.TickEvent;
+import com.canon.majik.api.utils.player.rotation.Rotation;
+import com.canon.majik.api.utils.player.rotation.RotationUtil;
 import com.canon.majik.impl.modules.api.Category;
 import com.canon.majik.impl.modules.api.Module;
 import com.canon.majik.impl.setting.settings.BooleanSetting;
@@ -25,15 +28,15 @@ public class KillAura extends Module {
     BooleanSetting packet = setting("Packet", false);
     NumberSetting range = setting("Range", 5, 1, 6);
     BooleanSetting swordCheck = setting("SwordCheck", false);
+    Rotation spoofed = new Rotation(0,0);
 
     public KillAura(String name, Category category) {
         super(name, category);
     }
-
     Entity target;
 
     @EventListener
-    public void onUpdate(TickEvent event){
+    public void onUpdate(PlayerUpdateEvent event){
         if(nullCheck()) return;
         target = mc.world.loadedEntityList.stream()
                 .filter(entity -> entity != mc.player)
@@ -44,6 +47,7 @@ public class KillAura extends Module {
 
         if(target != null){
             if(target.isEntityAlive()){
+                rotateOnly(event,target);
                 if(swordCheck.getValue()){
                     if(weaponCheck(mc.player.inventory.getCurrentItem().getItem())){
                         attack(coolDown.getValue(),packet.getValue());
@@ -53,6 +57,10 @@ public class KillAura extends Module {
                 }
             }
         }
+    }
+
+    private void rotateOnly(PlayerUpdateEvent event, Entity safe) {
+        spoofed = RotationUtil.faceEntity(safe, event, spoofed, 45);
     }
 
     public boolean weaponCheck(Item item){

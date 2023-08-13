@@ -1,5 +1,6 @@
 package com.canon.majik.impl.modules.impl.client;
 
+import com.canon.majik.api.config.Config;
 import com.canon.majik.api.event.eventBus.EventListener;
 import com.canon.majik.api.event.events.TickEvent;
 import com.canon.majik.impl.modules.api.Category;
@@ -27,8 +28,8 @@ public class HudEditor extends Module {
     public void onUpdate(TickEvent eventUpdate){
         if(nullCheck()) return;
         if(Keyboard.isKeyDown(Keyboard.KEY_ESCAPE)){
-            mc.displayGuiScreen(null);
             toggle();
+            Config.saveConfig();
         }
     }
 }
