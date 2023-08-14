@@ -110,7 +110,6 @@ public class AutoCrystal extends Module {
             assert pos != null;
             rotateOnly(event, new Vec3d(pos));
             placeCrystal(pos);
-            rotateOnly(event,entityPlayer);
             breakCrystal(entityPlayer);
         }
     }

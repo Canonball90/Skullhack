@@ -41,17 +41,26 @@ public class CategoryPanel {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         animation.setState(open);
         int offset = (int) (height);
-        RenderUtils.invokeScissor(x, y, (x+width), (float) (400 * animation.getAnimationFactor()));
+        RenderUtils.invokeScissor(x, y, (x+width), (float) (300 * animation.getAnimationFactor()));
         for (ModuleButton moduleButton : this.moduleButtons) {
             offset += moduleButton.drawScreen(mouseX, mouseY, partialTicks, offset);
         }
+        RenderUtils.drawVLine(x, y + height - 3, (int)(offset) - height + 3, ClickGui.instance.color.getValue().getRGB());
+        RenderUtils.drawVLine(x + width - 1, y + height - 3, (int)(offset) - height + 3, ClickGui.instance.color.getValue().getRGB());
+//        RenderUtils.drawHLine(x, y + (int)(300 * animation.getAnimationFactor()), width, ClickGui.instance.color.getValue().getRGB());
         RenderUtils.releaseScissor();
-
         RenderUtils.rect(x, y, width, height, ClickGui.instance.color.getValue().getRGB());
-        mc.fontRenderer.drawStringWithShadow(category.name(),
-                x + width / 2f - mc.fontRenderer.getStringWidth(category.name()) / 2f,
-                y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f,
-                -1);
+        if(ClickGui.instance.cfont.getValue()){
+            Initializer.CFont.drawStringWithShadow(category.name(),
+                    x + width / 2f - Initializer.CFont.getStringWidth(category.name()) / 2f,
+                    y + height / 2f - Initializer.CFont.getHeight() / 2f,
+                    -1);
+        }else {
+            mc.fontRenderer.drawStringWithShadow(category.name(),
+                    x + width / 2f - mc.fontRenderer.getStringWidth(category.name()) / 2f,
+                    y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f,
+                    -1);
+        }
     }
 
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {

@@ -16,6 +16,7 @@ public class TimeChanger extends Module {
 
     @Override
     public void onEnable() {
+        if(nullCheck()) return;
         mc.world.setWorldTime(time.getValue().intValue());
         super.onEnable();
     }

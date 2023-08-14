@@ -1,5 +1,6 @@
 package com.canon.majik.impl.ui.clickgui;
 
+import com.canon.majik.api.core.Initializer;
 import com.canon.majik.api.utils.render.RenderUtils;
 import com.canon.majik.api.utils.render.animate.Animation;
 import com.canon.majik.api.utils.render.animate.Easing;
@@ -55,8 +56,11 @@ public class ModuleButton {
         this.offset = offset;
         int y = this.y + offset;
         RenderUtils.rect(x, y, width, height, 0x80000000);
-        mc.fontRenderer.drawStringWithShadow(module.getName(), x + 3, y + (height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f), this.module.isEnabled() ? ClickGui.instance.color.getValue().getRGB() : -1);
-
+        if(ClickGui.instance.cfont.getValue()){
+            Initializer.CFont.drawStringWithShadow(module.getName(), x + 3, y + (height / 2f - Initializer.CFont.getHeight() / 2f), this.module.isEnabled() ? ClickGui.instance.color.getValue().getRGB() : -1);
+        }else {
+            mc.fontRenderer.drawStringWithShadow(module.getName(), x + 3, y + (height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f), this.module.isEnabled() ? ClickGui.instance.color.getValue().getRGB() : -1);
+        }
         animation.setState(open);
         int offsets = (int) (height);
         if(open || animation.getAnimationFactor() > 0) {

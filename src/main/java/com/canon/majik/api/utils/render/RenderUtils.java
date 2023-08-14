@@ -260,4 +260,12 @@ public class RenderUtils implements Globals {
         mc.fontRenderer.drawString(text, x, y, color, true);
         GlStateManager.popMatrix();
     }
+
+    public static void drawHLine(int x, int y, int width, int colour) {
+        rect(x, y, width, 1, colour);
+    }
+
+    public static void drawVLine(int x, int y, int height, int colour) {
+        rect(x, y, 1, height, colour);
+    }
 }

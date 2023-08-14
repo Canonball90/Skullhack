@@ -6,6 +6,7 @@ import com.canon.majik.api.event.events.TickEvent;
 import com.canon.majik.api.utils.client.TColor;
 import com.canon.majik.impl.modules.api.Category;
 import com.canon.majik.impl.modules.api.Module;
+import com.canon.majik.impl.setting.settings.BooleanSetting;
 import com.canon.majik.impl.setting.settings.ColorSetting;
 import com.canon.majik.impl.ui.clickgui.ClickGuiMain;
 import org.lwjgl.input.Keyboard;
@@ -13,6 +14,7 @@ import org.lwjgl.input.Keyboard;
 public class ClickGui extends Module {
 
     public ColorSetting color = setting("Color", new TColor(0, 102, 164));
+    public BooleanSetting cfont = setting("CFont", true);
 
     public static ClickGui instance;
 

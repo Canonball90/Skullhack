@@ -1,5 +1,6 @@
 package com.canon.majik.impl.ui.clickgui.item.items;
 
+import com.canon.majik.api.core.Initializer;
 import com.canon.majik.api.utils.client.TColor;
 import com.canon.majik.api.utils.render.RenderUtils;
 import com.canon.majik.impl.modules.impl.client.ClickGui;
@@ -32,7 +33,11 @@ public class ItemColor extends Item<ColorSetting> {
         RenderUtils.rect(x, y, width, open ? height+width:height, 0x80000000);
         RenderUtils.rect(x,y,width - 129,open ? height+width:height, ClickGui.instance.color.getValue().getRGB());
         RenderUtils.rect(x + 2, y + 2, height - 4, height - 4, getObject().getValue().hashCode());
-        mc.fontRenderer.drawStringWithShadow(getObject().getName(), x + height + 5, y + height / 2F - mc.fontRenderer.FONT_HEIGHT / 2F, -1);
+        if(ClickGui.instance.cfont.getValue()){
+            Initializer.CFont.drawStringWithShadow(getObject().getName(), x + height + 5, y + height / 2F - Initializer.CFont.getHeight() / 2F, -1);
+        }else {
+            mc.fontRenderer.drawStringWithShadow(getObject().getName(), x + height + 5, y + height / 2F - mc.fontRenderer.FONT_HEIGHT / 2F, -1);
+        }
         if(open){
             drawColorPicker(x + 3, y + height + 3, width - 6, width - 18, Color.HSBtoRGB(settingHue, settingSaturation, settingBrightness));
 

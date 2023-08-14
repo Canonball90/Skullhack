@@ -1,5 +1,6 @@
 package com.canon.majik.impl.ui.clickgui.item.items;
 
+import com.canon.majik.api.core.Initializer;
 import com.canon.majik.api.utils.render.RenderUtils;
 import com.canon.majik.impl.modules.impl.client.ClickGui;
 import com.canon.majik.impl.setting.settings.BooleanSetting;
@@ -17,8 +18,11 @@ public class ItemBoolean extends Item<BooleanSetting> {
 
         RenderUtils.rect(x, y, width, height, 0x80000000);
         RenderUtils.rect(x,y,width - 129,height,ClickGui.instance.color.getValue().getRGB());
-        mc.fontRenderer.drawStringWithShadow(getObject().getName(), x + 5, y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f, getObject().getValue() ? ClickGui.instance.color.getValue().getRGB() : -1);
-
+        if(ClickGui.instance.cfont.getValue()){
+            Initializer.CFont.drawStringWithShadow(getObject().getName(), x + 5, y + height / 2f - Initializer.CFont.getHeight() / 2f, getObject().getValue() ? ClickGui.instance.color.getValue().getRGB() : -1);
+        }else {
+            mc.fontRenderer.drawStringWithShadow(getObject().getName(), x + 5, y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f, getObject().getValue() ? ClickGui.instance.color.getValue().getRGB() : -1);
+        }
         return height;
     }
 
