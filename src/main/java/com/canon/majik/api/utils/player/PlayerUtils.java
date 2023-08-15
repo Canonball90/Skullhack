@@ -1,6 +1,7 @@
 package com.canon.majik.api.utils.player;
 
 import com.canon.majik.api.utils.Globals;
+import net.minecraft.item.Item;
 import net.minecraft.network.play.client.CPacketHeldItemChange;
 import net.minecraft.network.play.client.CPacketPlayerTryUseItemOnBlock;
 import net.minecraft.potion.Potion;
@@ -87,5 +88,19 @@ public class PlayerUtils implements Globals {
         }
         mc.player.inventory.currentItem = slot;
         mc.playerController.updateController();
+    }
+
+    public static int getItemSlot(Item items) {
+        for (int i = 0; i < 36; ++i) {
+            Item item = mc.player.inventory.getStackInSlot(i).getItem();
+            if (item == items) {
+                if (i < 9) {
+                    i += 36;
+                }
+
+                return i;
+            }
+        }
+        return -1;
     }
 }

@@ -46,6 +46,7 @@ public class AutoCrystal extends Module {
     private final NumberSetting targetRange = setting("Target Range", 5.0f, 0.1f, 15.0f);
     private final NumberSetting minimumDamage = setting("Minimum Damage", 6.0f, 0.1f, 12.0f);
     private final NumberSetting maximumDamage = setting("Maximum SelfDamage", 8.0f, 0.1f, 12.0f);
+    private final ModeSetting logicMode = setting("Logic", "BreakPlace", "BreakPlace", "PlaceBreak");
     private final NumberSetting placeDelay = setting("Place Delay", 0.0f, 0f, 500.0f);
     private final NumberSetting breakDelay = setting("Break Delay", 50.0f, 0f, 500.0f);
     private final ModeSetting mode = setting("Mode", "Sequential", "Sequential", "Adaptive");
@@ -109,8 +110,13 @@ public class AutoCrystal extends Module {
             targetPlayer = entityPlayer;
             assert pos != null;
             rotateOnly(event, new Vec3d(pos));
-            placeCrystal(pos);
-            breakCrystal(entityPlayer);
+            if(logicMode.getValue().equalsIgnoreCase("BreakPlace")) {
+                breakCrystal(entityPlayer);
+                placeCrystal(pos);
+            }else{
+                placeCrystal(pos);
+                breakCrystal(entityPlayer);
+            }
         }
     }
 

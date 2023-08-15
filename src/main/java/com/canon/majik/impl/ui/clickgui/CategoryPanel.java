@@ -47,7 +47,7 @@ public class CategoryPanel {
         }
         RenderUtils.drawVLine(x, y + height - 3, (int)(offset) - height + 3, ClickGui.instance.color.getValue().getRGB());
         RenderUtils.drawVLine(x + width - 1, y + height - 3, (int)(offset) - height + 3, ClickGui.instance.color.getValue().getRGB());
-//        RenderUtils.drawHLine(x, y + (int)(300 * animation.getAnimationFactor()), width, ClickGui.instance.color.getValue().getRGB());
+        RenderUtils.drawHLine(x, y + (int)(offset-1), width, ClickGui.instance.color.getValue().getRGB());
         RenderUtils.releaseScissor();
         RenderUtils.rect(x, y, width, height, ClickGui.instance.color.getValue().getRGB());
         if(ClickGui.instance.cfont.getValue()){

@@ -17,6 +17,11 @@ public class FogColor extends Module {
         super(name, category);
     }
 
+    @Override
+    public void onEnable() {
+        super.onEnable();
+    }
+
     @SubscribeEvent
     public void onRender(EntityViewRenderEvent.FogColors event){
         event.setRed(color.getValue().getRed());

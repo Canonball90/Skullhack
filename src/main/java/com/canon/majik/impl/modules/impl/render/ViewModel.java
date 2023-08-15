@@ -28,6 +28,11 @@ public class ViewModel extends Module {
         super(name, category);
     }
 
+    @Override
+    public void onEnable() {
+        super.onEnable();
+    }
+
     @SubscribeEvent
     public void onView(RenderSpecificHandEvent event){
         if(invisible.getValue()){
