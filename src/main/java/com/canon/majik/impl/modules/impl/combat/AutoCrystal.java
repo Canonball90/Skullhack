@@ -1,13 +1,24 @@
 package com.canon.majik.impl.modules.impl.combat;
 
 import com.canon.majik.api.event.eventBus.EventListener;
+import com.canon.majik.api.event.eventBus.Priority;
 import com.canon.majik.api.event.events.PacketEvent;
 import com.canon.majik.api.event.events.PlayerUpdateEvent;
 import com.canon.majik.api.event.events.Render3DEvent;
+import com.canon.majik.api.mixin.impl.IEntityLivingBase;
+import com.canon.majik.api.thread.ThreadedHandler;
+import com.canon.majik.api.utils.autocrystal.CrystalExplosion;
+import com.canon.majik.api.utils.autocrystal.CrystalUtil;
+import com.canon.majik.api.utils.autocrystal.PredictionUtil;
+import com.canon.majik.api.utils.autocrystal.RaytraceUtil;
 import com.canon.majik.api.utils.client.TColor;
+import com.canon.majik.api.utils.client.Timer;
 import com.canon.majik.api.utils.crystal.AutoCrystalThread;
+import com.canon.majik.api.utils.crystal.CrystalPosition;
 import com.canon.majik.api.utils.player.BlockUtil;
+import com.canon.majik.api.utils.player.InventoryUtil;
 import com.canon.majik.api.utils.player.PlayerUtils;
+import com.canon.majik.api.utils.player.rotation.Result;
 import com.canon.majik.api.utils.player.rotation.Rotation;
 import com.canon.majik.api.utils.player.rotation.RotationUtil;
 import com.canon.majik.api.utils.render.RenderUtils;
@@ -21,6 +32,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityEnderCrystal;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
+import net.minecraft.network.Packet;
+import net.minecraft.network.play.client.CPacketAnimation;
+import net.minecraft.network.play.client.CPacketPlayerDigging;
 import net.minecraft.network.play.client.CPacketPlayerTryUseItemOnBlock;
 import net.minecraft.network.play.client.CPacketUseEntity;
 import net.minecraft.network.play.server.SPacketDestroyEntities;
@@ -39,311 +53,319 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class AutoCrystal extends Module {
 
-    private final NumberSetting placeRange = setting("Place Range", 5.0f, 1.0f, 6.0f);
-    private final NumberSetting placeWallRange = setting("Place Wall Range", 3.0f, 1.0f, 6.0f);
-    private final NumberSetting breakRange = setting("BreakRange", 5.0f, 1.0f, 6.0f);
-    private final NumberSetting breakWallRange = setting("Break Wall Range", 3.0f, 1.0f, 6.0f);
-    private final NumberSetting targetRange = setting("Target Range", 5.0f, 0.1f, 15.0f);
-    private final NumberSetting minimumDamage = setting("Minimum Damage", 6.0f, 0.1f, 12.0f);
-    private final NumberSetting maximumDamage = setting("Maximum SelfDamage", 8.0f, 0.1f, 12.0f);
-    private final ModeSetting logicMode = setting("Logic", "BreakPlace", "BreakPlace", "PlaceBreak");
-    private final NumberSetting placeDelay = setting("Place Delay", 0.0f, 0f, 500.0f);
-    private final NumberSetting breakDelay = setting("Break Delay", 50.0f, 0f, 500.0f);
-    private final ModeSetting mode = setting("Mode", "Sequential", "Sequential", "Adaptive");
-    private final ModeSetting setDead = setting("Set Dead", "Set Dead", "None", "Set Dead", "Remove", "Both");
-    private final BooleanSetting inhibit = setting("Inhibit", false);
-    private final BooleanSetting autoSwitch = setting("AutoSwitch", true);
+    private final NumberSetting scanRadius = setting("Scan radius", 5.0f, 0.0f, 15.0f);
+    private final NumberSetting enemyRadius = setting("Enemy radius", 10.0f, 0.0f, 15.0f);
+    private final NumberSetting placeRadius = setting("Place radius", 5.0f, 0.0f, 15.0f);
+    private final NumberSetting placeWallRadius = setting("Place wall radius", 3.5f, 0.0f, 15.0f);
+    private final NumberSetting breakRadius = setting("Break radius", 5.0f, 0.0f, 15.0f);
+    private final NumberSetting breakWallRadius = setting("Break wall radius", 5.0f, 0.0f, 15.0f);
+
+    private final NumberSetting placeTimeout = setting("Place timeout", 50, 0, 1000);
+    private final NumberSetting breakTimeout = setting("Break timeout", 50, 0, 1000);
+    private final BooleanSetting inhibit = setting("Inhibit", true);
+    private final BooleanSetting damageTick = setting("Damage Tick", false);
+    private final BooleanSetting subTick = setting("Sub tick", false);
+
+    private final BooleanSetting netPositive = setting("Net positive", true);
+    private final BooleanSetting onePointThirteen = setting("1.13+", true);
+    private final NumberSetting minimumDamage = setting("Minimum damage", 20.0f, 0.0f, 40.0f);
+    private final NumberSetting maximumSelfDamage = setting("Maximum self damage", 25.0f, 0.0f, 40.0f);
+    private final BooleanSetting antiSuicide = setting("Anti suicide", true);
+    private final NumberSetting antiSuicideSafety = setting("Anti suicide safety", 2.0f, 0.0f, 15.0f);
+    private final NumberSetting predict = setting("Extrapolate", 2.0f, 0.0f, 6.0f);
+
+    private final BooleanSetting rotations = setting("Rotations", true);
+    private final NumberSetting maxDelta = setting("Max delta", 45.0f, 1.0f, 180.0f);
+    private final BooleanSetting mine = setting("Mine", true);
+    private final BooleanSetting swing = setting("Swing", true);
+    private final BooleanSetting cSwitch = setting("Switch", true);
     private final ColorSetting color = setting("Color", new TColor(255,0,0,100));
-    public static AutoCrystal instance;
+
+    private Rotation spoofed = new Rotation(0, 0);
+    private ArrayList<BlockPos> placeable = new ArrayList<>();
+    private ArrayList<EntityEnderCrystal> attackedCrystals = new ArrayList<>();
+    private final Timer placeTimer = new Timer(), breakTimer = new Timer();
+    private BlockPos renderPos;
 
     public AutoCrystal(String name, Category category) {
-        super(name, category);
-        instance = this;
-    }
-    private final Map<Integer, Long> breakMap = new ConcurrentHashMap<>();
-    ArrayList<EntityEnderCrystal> crystals = new ArrayList<>();
-    Rotation spoofed = new Rotation(0,0);
-    private BlockPos currentPos;
-    private BlockPos placedPos;
-    public EntityPlayer targetPlayer;
-    private long placeTime;
-    private long breakTime;
-    private EnumHand enumHand;
-
-    @Override
-    public void onDisable() {
-        crystals.clear();
-        super.onDisable();
+        super(name,category);
+        attackedCrystals.clear();
     }
 
-    @EventListener
-    public void onUpdate(final PlayerUpdateEvent event) {
-        final EntityPlayer entityPlayer = target(targetRange.getValue().floatValue());
-        if (entityPlayer == null) {
-            placedPos = null;
-        } else {
-            int crystalSlot = mc.player.getHeldItemMainhand().getItem() == Items.END_CRYSTAL ? mc.player.inventory.currentItem : -1;
-            if (crystalSlot == -1) {
-                for (int l = 0; l < 9; ++l) {
-                    if (mc.player.inventory.getStackInSlot(l).getItem() == Items.END_CRYSTAL) {
-                        crystalSlot = l;
-                        break;
-                    }
-                }
-            }
+    @EventListener(getPriority = Priority.HIGHEST)
+    public void onMotionUpdate(PlayerUpdateEvent event) {
+        ThreadedHandler.queue(() -> placeable = AutoCrystalThread.start(scanRadius.getValue().floatValue(), onePointThirteen.getValue()));
 
-            boolean offhand = false;
-            if (mc.player.getHeldItemOffhand().getItem() == Items.END_CRYSTAL) {
-                offhand = true;
-            } else if (crystalSlot == -1) {
-                return;
-            }
+        EntityPlayer enemy = CrystalUtil.getEntityPlayer(enemyRadius.getValue().floatValue());
+        if (enemy == null) {
+            return;
+        }
 
-            if (!offhand && mc.player.inventory.currentItem != crystalSlot) {
-                if (autoSwitch.getValue()) {
-                    PlayerUtils.switchToSlot(crystalSlot);
+        int crystalSlot = mc.player.getHeldItemMainhand().getItem() == Items.END_CRYSTAL ? mc.player.inventory.currentItem : -1;
+        if (crystalSlot == -1) {
+            for (int l = 0; l < 9; ++l) {
+                if (mc.player.inventory.getStackInSlot(l).getItem() == Items.END_CRYSTAL) {
+                    crystalSlot = l;
+                    break;
                 }
-                return;
-            }
-            final BlockPos pos = pos(entityPlayer);
-            currentPos = pos;
-            targetPlayer = entityPlayer;
-            assert pos != null;
-            rotateOnly(event, new Vec3d(pos));
-            if(logicMode.getValue().equalsIgnoreCase("BreakPlace")) {
-                breakCrystal(entityPlayer);
-                placeCrystal(pos);
-            }else{
-                placeCrystal(pos);
-                breakCrystal(entityPlayer);
             }
         }
+
+        boolean offhand = false;
+        if (mc.player.getHeldItemOffhand().getItem() == Items.END_CRYSTAL) {
+            offhand = true;
+        } else if (crystalSlot == -1) {
+            return;
+        }
+
+        if (!offhand && mc.player.inventory.currentItem != crystalSlot) {
+            if (cSwitch.getValue()) {
+                InventoryUtil.switchToSlot(crystalSlot);
+            }
+            return;
+        }
+
+        AxisAlignedBB old = enemy.getEntityBoundingBox();
+        setPredict(enemy);
+
+        boolean sent = false;
+        CrystalPosition crystalPosition = getBestPosition(getFilteredPositions(getPositions(enemy)));
+        if (placeTimer.over(placeTimeout.getValue().floatValue())) {
+            if (crystalPosition != null) {
+                Result result = placeCrystal(event, crystalPosition);
+                if (result.equals(Result.SUCCESS)) {
+                    renderPos = crystalPosition.getPos();
+                    placeTimer.sync();
+                    sent = true;
+                }
+            }
+        }
+
+        CrystalExplosion crystalExplosion = getBestCrystal(getFilteredCrystals(getCrystals(enemy)));
+        if (breakTimer.over(breakTimeout.getValue().floatValue()) && (!sent || subTick.getValue())) {
+            if (crystalExplosion != null) {
+                if(inhibit.getValue()){
+                    attackedCrystals.add(crystalExplosion.getEntity());
+                }
+                Result result = breakCrystal(event, crystalExplosion, inhibit.getValue());
+                if (result.equals(Result.SUCCESS)) {
+                    renderPos = crystalExplosion.getEntity().getPosition().down();
+                    breakTimer.sync();
+                    sent = true;
+                }
+            }
+        }
+
+        if (rotations.getValue()) {
+            rotateOnly(event, crystalPosition == null ? crystalExplosion == null ? null : crystalExplosion.getRaytrace() : crystalPosition.getRaytrace(), crystalPosition == null ? crystalExplosion == null ? null : crystalExplosion.getEntity().getPosition().add(0, -0.5f, 0) : crystalPosition.getPos().offset(EnumFacing.UP));
+        }
+
+        enemy.setEntityBoundingBox(old);
     }
 
-    private void rotateOnly(PlayerUpdateEvent event, Vec3d safe) {
-        spoofed = RotationUtil.facePos(safe, event, spoofed, 45);
+    private void setPredict(EntityPlayer entityPlayer) {
+        AxisAlignedBB bb = PredictionUtil.predictedTarget(entityPlayer, Math.round(predict.getValue().floatValue()));
+        entityPlayer.setEntityBoundingBox(bb);
     }
 
-    private void rotateOnly(PlayerUpdateEvent event, Entity safe) {
-        spoofed = RotationUtil.faceEntity(safe, event, spoofed, 45);
+    private void rotateOnly(PlayerUpdateEvent event, Vec3d raytrace, BlockPos safe) {
+        spoofed = RotationUtil.facePos(raytrace == null ? new Vec3d(safe.getX(), safe.getY(), safe.getZ()) : raytrace, event, spoofed, maxDelta.getValue().floatValue());
     }
 
+    private Result breakCrystal(PlayerUpdateEvent event, CrystalExplosion crystalExplosion, boolean inhibit) {
+        Vec3d raytrace = crystalExplosion.getRaytrace();
 
-    public void swingHand() {
-        if (mc.player.getHeldItemMainhand().getItem().equals(Items.END_CRYSTAL)) {
+        if (rotations.getValue()) {
+            spoofed = RotationUtil.facePos(raytrace == null ? new Vec3d(crystalExplosion.getEntity().posX, crystalExplosion.getEntity().posY, crystalExplosion.getEntity().posZ) : raytrace, event, spoofed, maxDelta.getValue().floatValue());
+            if (spoofed.getResult().equals(Result.AWAIT_ROTATIONS)) {
+                return Result.AWAIT_ROTATIONS;
+            }
+        }
+
+        EnumHand enumHand = InventoryUtil.isHeld(EnumHand.MAIN_HAND, Items.END_CRYSTAL) ? EnumHand.MAIN_HAND : InventoryUtil.isHeld(EnumHand.OFF_HAND, Items.END_CRYSTAL) ? EnumHand.OFF_HAND : null;
+        if (enumHand == null) {
+            return Result.FAILURE;
+        }
+        if(inhibit) {
+            if(attackedCrystals.contains(crystalExplosion.getEntity())) {
+                sendBreak(crystalExplosion.getEntity(), enumHand);
+            }
+        }else{
+            sendBreak(crystalExplosion.getEntity(), enumHand);
+        }
+        if(swing.getValue()){
             mc.player.swingArm(EnumHand.MAIN_HAND);
-            enumHand = EnumHand.MAIN_HAND;
-        } else if (mc.player.getHeldItemOffhand().getItem().equals(Items.END_CRYSTAL)) {
-            mc.player.swingArm(EnumHand.OFF_HAND);
-            enumHand = EnumHand.OFF_HAND;
         }
+
+        return Result.SUCCESS;
     }
 
-    public void placeCrystal(BlockPos pos) {
-        if (System.currentTimeMillis() - placeTime > placeDelay.getValue().floatValue()) {
-            if (pos != null && enumHand != null) {
-                Objects.requireNonNull(mc.getConnection()).sendPacket(new CPacketPlayerTryUseItemOnBlock(pos, EnumFacing.UP, enumHand, 0.5f, 0.5f, 0.5f));
-                swingHand();
+
+    private CrystalExplosion getBestCrystal(ArrayList<CrystalExplosion> posses) {
+        TreeMap<Float, CrystalExplosion> posTreeMap = new TreeMap<>();
+        for (CrystalExplosion crystalPosition : posses) {
+            posTreeMap.put(crystalPosition.getDamage(), crystalPosition);
+        }
+        return posTreeMap.isEmpty() ? null : posTreeMap.lastEntry().getValue();
+    }
+
+
+    private ArrayList<CrystalExplosion> getFilteredCrystals(ArrayList<CrystalExplosion> posses) {
+        ArrayList<CrystalExplosion> crystalPositions = new ArrayList<>();
+        for (CrystalExplosion crystalPosition : posses) {
+            Vec3d raytrace = RaytraceUtil.getRaytraceSides(crystalPosition.getEntity().getPosition());
+            if (raytrace == null && crystalPosition.getDistance() > breakWallRadius.getValue().floatValue()) {
+                continue;
             }
-            placedPos = pos;
-            placeTime = System.currentTimeMillis();
+            crystalPosition.setRaytrace(raytrace);
+            crystalPositions.add(crystalPosition);
         }
-        if (pos == null)
-            placedPos = null;
+        return crystalPositions;
     }
 
-    public void breakCrystal(EntityPlayer entityPlayer) {
-        final EntityEnderCrystal entityEnderCrystal = crystal(entityPlayer);
-        final boolean isCrystalNotListed = !inhibit.getValue() || !crystals.contains(entityEnderCrystal);
-        if (System.currentTimeMillis() - breakTime > breakDelay.getValue().floatValue() && entityEnderCrystal != null && isCrystalNotListed) {
-            crystals.add(entityEnderCrystal);
-            Objects.requireNonNull(mc.getConnection()).sendPacket(new CPacketUseEntity(entityEnderCrystal));
-            swingHand();
-            handleSetDead(entityEnderCrystal);
+    private ArrayList<CrystalExplosion> getCrystals(EntityPlayer entityPlayer) {
+        ArrayList<CrystalExplosion> crystalExplosions = new ArrayList<>();
+        for (Entity entity : mc.world.loadedEntityList) {
+            if (!(entity instanceof EntityEnderCrystal)) {
+                continue;
+            }
+            float distance = mc.player.getDistance(entity);
+            if (distance > breakRadius.getValue().floatValue()) {
+                continue;
+            }
+            float selfDamage = BlockUtil.calculateEntityDamage((EntityEnderCrystal) entity, mc.player);
+            float damage = BlockUtil.calculateEntityDamage((EntityEnderCrystal) entity, entityPlayer);
+
+            if (netPositive.getValue() && damage - selfDamage < 0) {
+                continue;
+            }
+            if (antiSuicide.getValue() && selfDamage > CrystalUtil.getHealth(mc.player) - antiSuicideSafety.getValue().floatValue()) {
+                continue;
+            }
+            if (selfDamage > CrystalUtil.getHealth(mc.player) * (maximumSelfDamage.getValue().floatValue() / 100.0f)) {
+                continue;
+            }
+            if (damage < CrystalUtil.getHealth(entityPlayer) * (minimumDamage.getValue().floatValue() / 100.0f)) {
+                continue;
+            }
+
+            crystalExplosions.add(new CrystalExplosion((EntityEnderCrystal) entity, damage, distance, null));
         }
-        breakTime = System.currentTimeMillis();
-        try {
-            assert entityEnderCrystal != null;
-            breakMap.put(entityEnderCrystal.getEntityId(), System.currentTimeMillis());
-        } catch (Exception ignored) {
+        return crystalExplosions;
+    }
+
+    private Result placeCrystal(PlayerUpdateEvent event, CrystalPosition crystalPosition) {
+        Vec3d raytrace = crystalPosition.getRaytrace();
+
+        BlockPos pos = crystalPosition.getPos().offset(EnumFacing.UP);
+        if (rotations.getValue() && event != null) {
+            spoofed = RotationUtil.facePos(raytrace == null ? new Vec3d(pos.getX(), pos.getY(), pos.getZ()) : raytrace, event, spoofed, maxDelta.getValue().floatValue());
+            if (spoofed.getResult().equals(Result.AWAIT_ROTATIONS)) {
+                return Result.AWAIT_ROTATIONS;
+            }
         }
+
+        EnumHand enumHand = InventoryUtil.isHeld(EnumHand.MAIN_HAND, Items.END_CRYSTAL) ? EnumHand.MAIN_HAND : InventoryUtil.isHeld(EnumHand.OFF_HAND, Items.END_CRYSTAL) ? EnumHand.OFF_HAND : null;
+        if (enumHand == null) {
+            return Result.FAILURE;
+        }
+
+        sendPlace(crystalPosition.getPos(), enumHand, raytrace);
+
+
+        return Result.SUCCESS;
+    }
+
+    private CrystalPosition getBestPosition(ArrayList<CrystalPosition> posses) {
+        TreeMap<Float, CrystalPosition> posTreeMap = new TreeMap<>();
+        for (CrystalPosition crystalPosition : posses) {
+            posTreeMap.put(crystalPosition.getDamage(), crystalPosition);
+        }
+        return posTreeMap.isEmpty() ? null : posTreeMap.lastEntry().getValue();
+    }
+
+    private ArrayList<CrystalPosition> getFilteredPositions(ArrayList<CrystalPosition> posses) {
+        ArrayList<CrystalPosition> crystalPositions = new ArrayList<>();
+        for (CrystalPosition crystalPosition : posses) {
+            Vec3d raytrace = RaytraceUtil.getRaytraceSides(crystalPosition.getPos());
+            if (raytrace == null && crystalPosition.getDistance() > placeWallRadius.getValue().floatValue()) {
+                continue;
+            }
+            crystalPosition.setRaytrace(raytrace);
+            crystalPositions.add(crystalPosition);
+        }
+        return crystalPositions;
+    }
+
+
+    private ArrayList<CrystalPosition> getPositions(EntityPlayer entityPlayer) {
+        ArrayList<CrystalPosition> posses = new ArrayList<>();
+        boolean resistant = damageTick.getValue() && entityPlayer.hurtResistantTime > (float) entityPlayer.maxHurtResistantTime / 2.0f;
+
+        for (BlockPos pos : placeable) {
+            float distance = (float) Math.sqrt(mc.player.getDistanceSq(BlockUtil.center()));
+            if (distance > placeRadius.getValue().floatValue()) {
+                continue;
+            }
+
+            float selfDamage = BlockUtil.calculatePosDamage(pos, mc.player);
+            float damage = BlockUtil.calculatePosDamage(pos, entityPlayer);
+
+            if (resistant && damage <= ((IEntityLivingBase) entityPlayer).getLastDamage()) {
+                continue;
+            }
+
+            if (netPositive.getValue() && damage - selfDamage < 0) {
+                continue;
+            }
+            if (antiSuicide.getValue() && selfDamage > CrystalUtil.getHealth(mc.player) - antiSuicideSafety.getValue().floatValue()) {
+                continue;
+            }
+            if (selfDamage > CrystalUtil.getHealth(mc.player) * (maximumSelfDamage.getValue().floatValue() / 100.0f)) {
+                continue;
+            }
+            if (damage < CrystalUtil.getHealth(entityPlayer) * (minimumDamage.getValue().floatValue() / 100.0f)) {
+                continue;
+            }
+
+            posses.add(new CrystalPosition(pos, damage, distance, null));
+        }
+        return posses;
     }
 
     @EventListener
-    public void onRender(Render3DEvent event){
-        if(currentPos != null){
-            RenderUtils.renderBox(new AxisAlignedBB(currentPos), true, true, color.getValue());
-        }
-    }
-
-
-    @EventListener
-    public void onPacketReceive(PacketEvent.Receive event) {
-        if (event.getPacket() instanceof SPacketSpawnObject && mode.getValue().equals("Adaptive")) {
-            SPacketSpawnObject packet = (SPacketSpawnObject) event.getPacket();
-            if (packet.getType() != 51 || !(mc.world.getEntityByID(packet.getEntityID()) instanceof EntityEnderCrystal))
-                return;
-            EntityEnderCrystal crystal = (EntityEnderCrystal) mc.world.getEntityByID(packet.getEntityID());
-            if (crystal == null)
-                return;
-            final EntityPlayer entityPlayer = target(targetRange.getValue().floatValue());
-            if (entityPlayer == null)
-                return;
-            final float selfDamage = BlockUtil.calculateEntityDamage(crystal, mc.player);
-            if (selfDamage > maximumDamage.getValue().floatValue()) {
-                return;
-            }
-            final float enemyDamage = BlockUtil.calculateEntityDamage(crystal, entityPlayer);
-            if (enemyDamage < minimumDamage.getValue().floatValue()) {
-                return;
-            }
-            if (selfDamage > mc.player.getHealth() + mc.player.getAbsorptionAmount()) {
-                return;
-            }
-            Objects.requireNonNull(mc.getConnection()).sendPacket(new CPacketUseEntity(crystal));
-            swingHand();
-            handleSetDead(crystal);
-            breakTime = System.currentTimeMillis();
-            try {
-                breakMap.put(crystal.getEntityId(), System.currentTimeMillis());
-            } catch (Exception ignored) {
-            }
-        }
-        if (event.getPacket() instanceof SPacketDestroyEntities) {
-            SPacketDestroyEntities packet = (SPacketDestroyEntities) event.getPacket();
-            for (int id : packet.getEntityIDs()) {
-                try {
-                    if (breakMap.containsKey(id) && breakMap.get(id) > 1500) {
-                        breakMap.remove(id);
-                        continue;
-                    }
-                    if (!breakMap.containsKey(id)) continue;
-                    mc.world.removeEntityFromWorld(id);
-                } catch (Exception ignored) {
-                }
-            }
+    public void onRender3D(Render3DEvent event) {
+        if (renderPos != null) {
+            RenderUtils.renderBox(new AxisAlignedBB(renderPos), true, false, color.getValue());
         }
     }
 
     @EventListener
     public void onPacketSend(PacketEvent.Send event) {
-        if (event.getPacket() instanceof CPacketPlayerTryUseItemOnBlock && mode.getValue().equals("Adaptive")) {
-            CPacketPlayerTryUseItemOnBlock placePacket = (CPacketPlayerTryUseItemOnBlock) event.getPacket();
-            if (placePacket.getPos().equals(currentPos) && getCrystal(currentPos) != null) {
-                breakCrystal(targetPlayer);
-            }
-            if (event.getPacket() instanceof CPacketUseEntity && mode.getValue().equals("Adaptive")) {
-                CPacketUseEntity breakPacket = (CPacketUseEntity) event.getPacket();
-                if (breakPacket.getEntityFromWorld(mc.world) instanceof EntityEnderCrystal && breakPacket.getAction().equals(CPacketUseEntity.Action.ATTACK)) {
-                    placeCrystal(currentPos);
+        if (mine.getValue()) {
+            if (event.getPacket() instanceof CPacketPlayerDigging) {
+                CPacketPlayerDigging packet = (CPacketPlayerDigging) event.getPacket();
+                if (packet.getAction().equals(CPacketPlayerDigging.Action.STOP_DESTROY_BLOCK)) {
+                    placeCrystal(null, new CrystalPosition(packet.getPosition(), 10.0f, 0.0f, RaytraceUtil.getRaytraceSides(packet.getPosition())));
                 }
             }
         }
     }
 
-    public EntityEnderCrystal getCrystal(BlockPos pos) {
-        if (mc.player == null || mc.world == null) {
-            return null;
+    public static void send(Packet<?> packet) {
+        if (mc.getConnection() != null) {
+            mc.getConnection().getNetworkManager().channel().writeAndFlush(packet);
         }
-        java.util.List<Entity> entities = mc.world.getEntitiesWithinAABB(Entity.class, new AxisAlignedBB(pos));
-        for (Entity entity : entities) {
-            if (entity instanceof EntityEnderCrystal) {
-                return (EntityEnderCrystal) entity;
-            }
-        }
-        return null;
     }
 
-    private void handleSetDead(EntityEnderCrystal crystal) {
-        mc.getConnection().sendPacket(new CPacketUseEntity(crystal));
-        if (setDead.getValue().equals("Set Dead") || setDead.getValue().equals("Both"))
-            crystal.setDead();
-        if (setDead.getValue().equals("Remove") || setDead.getValue().equals("Both"))
-            mc.world.removeEntity(crystal);
+    public static void sendPlace(BlockPos pos, EnumHand enumHand, Vec3d raytrace) {
+        AxisAlignedBB bb = new AxisAlignedBB(pos);
+        send(new CPacketPlayerTryUseItemOnBlock(pos, EnumFacing.UP, enumHand, (float) (raytrace == null ? 0.5f : (raytrace.x - bb.minX)), (float) (raytrace == null ? 0.5f : (raytrace.y - bb.minY)), (float) (raytrace == null ? 0.5f : (raytrace.z - bb.minZ))));
+        send(new CPacketAnimation(enumHand));
     }
 
-    private EntityEnderCrystal crystal(final EntityPlayer entityPlayer) {
-        final TreeMap<Float, EntityEnderCrystal> map = new TreeMap<>();
-
-        mc.world.loadedEntityList.stream().filter(entity -> entity instanceof EntityEnderCrystal && !(mc.player.getDistance(entity) > breakRange(entity))).map(entity -> (EntityEnderCrystal) entity).forEach(entityEnderCrystal -> {
-            final float selfDamage = BlockUtil.calculateEntityDamage(entityEnderCrystal, mc.player);
-            if (selfDamage > maximumDamage.getValue().floatValue()) {
-                return;
-            }
-            final float enemyDamage = BlockUtil.calculateEntityDamage(entityEnderCrystal, entityPlayer);
-            if (enemyDamage < minimumDamage.getValue().floatValue()) {
-                return;
-            }
-            final float damage = enemyDamage - selfDamage;
-            if (selfDamage > mc.player.getHealth() + mc.player.getAbsorptionAmount()) {
-                return;
-            }
-            map.put(damage, entityEnderCrystal);
-        });
-
-        if (!map.isEmpty()) {
-            return map.lastEntry().getValue();
-        }
-
-        return null;
-    }
-
-    private float breakRange(Entity entity) {
-        if (mc.player.canEntityBeSeen(entity))
-            return breakRange.getValue().floatValue();
-        return breakWallRange.getValue().floatValue();
-    }
-
-    private BlockPos pos(final EntityPlayer entityPlayer) {
-        final TreeMap<Float, BlockPos> map = new TreeMap<>();
-
-        BlockUtil.getBlocksInRadius(targetRange.getValue().floatValue()).stream().filter(BlockUtil::valid).forEach(pos -> {
-            AutoCrystalThread.start(targetRange.getValue().floatValue(),true);
-            if (mc.world.rayTraceBlocks(mc.player.getPositionVector().add(0, mc.player.eyeHeight, 0), new Vec3d(pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5), false, true, false) != null) {
-                if (mc.player.getDistance(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > placeWallRange.getValue().floatValue())
-                    return;
-            }
-            if (Math.sqrt(mc.player.getDistanceSq(pos)) > placeRange.getValue().floatValue()) {
-                return;
-            }
-            if (!mc.world.getEntitiesWithinAABB(EntityPlayer.class, new AxisAlignedBB(new BlockPos(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5))).isEmpty()) {
-                return;
-            }
-            final float selfDamage = BlockUtil.calculatePosDamage(pos, mc.player);
-            if (selfDamage > maximumDamage.getValue().floatValue()) {
-                return;
-            }
-            final float enemyDamage = BlockUtil.calculatePosDamage(pos, entityPlayer);
-            if (enemyDamage < minimumDamage.getValue().floatValue()) {
-                return;
-            }
-            final float damage = enemyDamage - selfDamage;
-            if (selfDamage > mc.player.getHealth() + mc.player.getAbsorptionAmount()) {
-                return;
-            }
-            map.put(damage, pos);
-        });
-
-        if (!map.isEmpty()) {
-            return map.lastEntry().getValue();
-        }
-
-        return null;
-    }
-
-    private EntityPlayer target(final float range) {
-        final TreeMap<Float, EntityPlayer> map = new TreeMap<>();
-        mc.world.playerEntities.stream().filter(e -> !e.equals(mc.player) && !e.isDead).forEach(entityPlayer -> {
-            if (entityPlayer.getHealth() <= 0)
-                return;
-            final float distance = entityPlayer.getDistance(mc.player);
-            if (distance < range) {
-                map.put(distance, entityPlayer);
-            }
-        });
-        if (!map.isEmpty()) {
-            return map.firstEntry().getValue();
-        }
-        return null;
+    public static void sendBreak(Entity entity, EnumHand enumHand) {
+        send(new CPacketUseEntity(entity));
+        send(new CPacketAnimation(enumHand));
     }
 }

@@ -48,6 +48,7 @@ public class ModuleManager implements Globals {
                 new HoleFill("HoleFill", Category.COMBAT),
                 new BowRelease("BowRelease", Category.COMBAT),
                 new AutoTotem("AutoTotem", Category.COMBAT),
+                new AutoArmor("AutoArmor", Category.COMBAT),
 
                 //Misc
                 new MultiTask("MultiTask", Category.MISC),

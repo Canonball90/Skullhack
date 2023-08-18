@@ -3,6 +3,7 @@ package com.canon.majik.impl.modules.impl.combat;
 import com.canon.majik.api.event.eventBus.EventListener;
 import com.canon.majik.api.event.events.PlayerUpdateEvent;
 import com.canon.majik.api.utils.player.BlockUtil;
+import com.canon.majik.api.utils.player.PlayerUtils;
 import com.canon.majik.api.utils.player.rotation.Rotation;
 import com.canon.majik.api.utils.player.rotation.RotationUtil;
 import com.canon.majik.api.utils.render.RenderUtils;
@@ -10,7 +11,10 @@ import com.canon.majik.impl.modules.api.Category;
 import com.canon.majik.impl.modules.api.Module;
 import com.canon.majik.impl.setting.settings.BooleanSetting;
 import com.canon.majik.impl.setting.settings.NumberSetting;
+import net.minecraft.block.BlockObsidian;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.network.play.client.CPacketAnimation;
 import net.minecraft.network.play.client.CPacketHeldItemChange;
 import net.minecraft.network.play.client.CPacketPlayerTryUseItemOnBlock;
@@ -28,6 +32,7 @@ public class HoleFill extends Module {
     NumberSetting delay = setting("Delay", 6.0f, 0.0f, 50f);
     BooleanSetting packet = setting("Packet", true);
     BooleanSetting rotate = setting("Rotate", true);
+    BooleanSetting autoS = setting("Switch", true);
 
     public HoleFill(String name, Category category) {
         super(name, category);
@@ -39,7 +44,30 @@ public class HoleFill extends Module {
     @EventListener
     public void onTick(PlayerUpdateEvent event){
         if(nullCheck()) return;
-        if (!holes.isEmpty())
+        if (!holes.isEmpty()) {
+            int obbySlot = mc.player.getHeldItemMainhand().getItem() == Item.getItemFromBlock(Blocks.OBSIDIAN) ? mc.player.inventory.currentItem : -1;
+            if (obbySlot == -1) {
+                for (int l = 0; l < 9; ++l) {
+                    if (mc.player.inventory.getStackInSlot(l).getItem() == Item.getItemFromBlock(Blocks.OBSIDIAN)) {
+                        obbySlot = l;
+                        break;
+                    }
+                }
+            }
+
+            boolean offhand = false;
+            if (mc.player.getHeldItemOffhand().getItem() == Item.getItemFromBlock(Blocks.OBSIDIAN)) {
+                offhand = true;
+            } else if (obbySlot == -1) {
+                return;
+            }
+
+            if (!offhand && mc.player.inventory.currentItem != obbySlot) {
+                if (autoS.getValue()) {
+                    PlayerUtils.switchToSlot(obbySlot);
+                }
+                return;
+            }
             holes.forEach(pos -> {
                 if (System.currentTimeMillis() - time > delay.getValue().floatValue()) {
                     if (rotate.getValue()) {
@@ -55,6 +83,7 @@ public class HoleFill extends Module {
                 }
                 time = System.currentTimeMillis();
             });
+        }
 
         if (!holes.isEmpty())
             holes.clear();

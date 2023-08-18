@@ -41,7 +41,7 @@ public class CategoryPanel {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         animation.setState(open);
         int offset = (int) (height);
-        RenderUtils.invokeScissor(x, y, (x+width), (float) (300 * animation.getAnimationFactor()));
+        RenderUtils.invokeScissor(x, y, (x+width), (float) (500 * animation.getAnimationFactor()));
         for (ModuleButton moduleButton : this.moduleButtons) {
             offset += moduleButton.drawScreen(mouseX, mouseY, partialTicks, offset);
         }
