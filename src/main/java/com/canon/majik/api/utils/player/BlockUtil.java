@@ -210,4 +210,59 @@ public class BlockUtil implements Globals {
     public static boolean empty(BlockPos pos) {
         return mc.world.getEntitiesWithinAABB(EntityPlayer.class, new AxisAlignedBB(new BlockPos(pos.getX() + 0.5f, pos.getY() + 1.0f, pos.getZ() + 0.5f))).isEmpty();
     }
+
+    public static float distance(BlockPos pos) {
+        return (float) Math.sqrt(mc.player.getDistanceSq(pos));
+    }
+
+    public static boolean isPlayerSafe(EntityPlayer entityPlayer) {
+        if (entityPlayer == null || mc.world == null) {
+            return false;
+        }
+        final BlockPos pos = entityPlayer.getPosition();
+        if (isNotIntersecting(entityPlayer)) {
+            return isBedrockOrObsidianOrEchest(pos.north()) && isBedrockOrObsidianOrEchest(pos.east()) && isBedrockOrObsidianOrEchest(pos.south()) && isBedrockOrObsidianOrEchest(pos.west()) && isBedrockOrObsidianOrEchest(pos.down());
+        } else {
+            return isIntersectingSafe(entityPlayer);
+        }
+    }
+
+    public static boolean isNotIntersecting(EntityPlayer entityPlayer) {
+        final BlockPos pos = entityPlayer.getPosition();
+        final AxisAlignedBB bb = entityPlayer.getEntityBoundingBox();
+        return (!air(pos.north()) || !bb.intersects(new AxisAlignedBB(pos.north()))) && (!air(pos.east()) || !bb.intersects(new AxisAlignedBB(pos.east()))) && (!air(pos.south()) || !bb.intersects(new AxisAlignedBB(pos.south()))) && (!air(pos.west()) || !bb.intersects(new AxisAlignedBB(pos.west())));
+    }
+
+    public static boolean isIntersectingSafe(EntityPlayer entityPlayer) {
+        final BlockPos pos = entityPlayer.getPosition();
+        final AxisAlignedBB bb = entityPlayer.getEntityBoundingBox();
+        if (air(pos.north()) && bb.intersects(new AxisAlignedBB(pos.north()))) {
+            final BlockPos pos1 = pos.north();
+            if (!isBedrockOrObsidianOrEchest(pos1.north()) || !isBedrockOrObsidianOrEchest(pos1.east()) || !isBedrockOrObsidianOrEchest(pos1.west()) || !isBedrockOrObsidianOrEchest(pos1.down()))
+                return false;
+        }
+        if (air(pos.east()) && bb.intersects(new AxisAlignedBB(pos.east()))) {
+            final BlockPos pos1 = pos.east();
+            if (!isBedrockOrObsidianOrEchest(pos1.north()) || !isBedrockOrObsidianOrEchest(pos1.east()) || !isBedrockOrObsidianOrEchest(pos1.south()) || !isBedrockOrObsidianOrEchest(pos1.down()))
+                return false;
+        }
+        if (air(pos.south()) && bb.intersects(new AxisAlignedBB(pos.south()))) {
+            final BlockPos pos1 = pos.south();
+            if (!isBedrockOrObsidianOrEchest(pos1.east()) || !isBedrockOrObsidianOrEchest(pos1.south()) || !isBedrockOrObsidianOrEchest(pos1.west()) || !isBedrockOrObsidianOrEchest(pos1.down()))
+                return false;
+        }
+        if (air(pos.west()) && bb.intersects(new AxisAlignedBB(pos.west()))) {
+            final BlockPos pos1 = pos.west();
+            return isBedrockOrObsidianOrEchest(pos1.north()) && isBedrockOrObsidianOrEchest(pos1.south()) && isBedrockOrObsidianOrEchest(pos1.west()) && isBedrockOrObsidianOrEchest(pos1.down());
+        }
+        return true;
+    }
+
+    public static boolean isBedrockOrObsidianOrEchest(final BlockPos pos) {
+        return mc.world.getBlockState(pos).getBlock().equals(Blocks.BEDROCK) || mc.world.getBlockState(pos).getBlock().equals(Blocks.OBSIDIAN) || mc.world.getBlockState(pos).getBlock().equals(Blocks.ENDER_CHEST);
+    }
+
+    public static boolean air(final BlockPos pos) {
+        return mc.world.getBlockState(pos).getBlock().equals(Blocks.AIR);
+    }
 }

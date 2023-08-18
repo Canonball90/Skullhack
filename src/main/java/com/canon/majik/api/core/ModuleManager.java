@@ -7,6 +7,7 @@ import com.canon.majik.impl.modules.impl.TestModule;
 import com.canon.majik.impl.modules.impl.client.ClickGui;
 import com.canon.majik.impl.modules.impl.client.HudEditor;
 import com.canon.majik.impl.modules.impl.combat.*;
+import com.canon.majik.impl.modules.impl.exploit.FakeLatency;
 import com.canon.majik.impl.modules.impl.hud.TargetHud;
 import com.canon.majik.impl.modules.impl.hud.Watermark;
 import com.canon.majik.impl.modules.impl.misc.FakePlayer;
@@ -59,6 +60,9 @@ public class ModuleManager implements Globals {
                 new TimeChanger("TimeChanger", Category.RENDER),
                 new HoleESP("HoleESP", Category.RENDER),
                 new FogColor("FogColor", Category.RENDER),
+
+                //Exploit
+                new FakeLatency("Fake latency", Category.EXPLOITS),
 
                 //Movement
                 new Flight("Flight", Category.MOVEMENT),

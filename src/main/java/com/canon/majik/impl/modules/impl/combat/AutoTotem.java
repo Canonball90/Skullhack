@@ -20,6 +20,8 @@ public class AutoTotem extends Module {
 
     NumberSetting health = setting("Health", 10, 1, 36);
     ModeSetting itemMode = setting("Item", "Crystal", "Crystal", "Totem", "Sword", "Gapple");
+    NumberSetting delay = setting("Delay", 20, 0, 70);
+    private float totemTime;
 
     public AutoTotem(String name, Category category) {
         super(name, category);
@@ -30,21 +32,20 @@ public class AutoTotem extends Module {
         if (nullCheck() && mc.currentScreen instanceof GuiContainer && !(mc.currentScreen instanceof GuiInventory))
             return;
         int totemslot = health.getValue().floatValue() >= mc.player.getHealth() ? PlayerUtils.getItemSlot(Items.TOTEM_OF_UNDYING) : PlayerUtils.getItemSlot(switchTo());
-        if (mc.player.getHeldItemOffhand().getItem() != Items.TOTEM_OF_UNDYING && totemslot != -1) {
+        if (mc.player.getHeldItemOffhand().getItem() != Items.TOTEM_OF_UNDYING && totemslot != -1 &&
+                System.currentTimeMillis() - totemTime > delay.getValue().floatValue()) {
             mc.playerController.windowClick(mc.player.inventoryContainer.windowId, totemslot, 0, ClickType.PICKUP, mc.player);
             mc.playerController.windowClick(mc.player.inventoryContainer.windowId, 45, 0, ClickType.PICKUP, mc.player);
             mc.playerController.windowClick(mc.player.inventoryContainer.windowId, totemslot, 0, ClickType.PICKUP, mc.player);
             mc.playerController.updateController();
-        }else if(itemMode.getValue().equalsIgnoreCase("Crystal") && mc.player.getHeldItemOffhand().getItem() != Items.END_CRYSTAL && totemslot != -1){
+            totemTime = System.currentTimeMillis();
+        }else if(mc.player.getHeldItemOffhand().getItem() != switchTo() && totemslot != -1 &&
+                System.currentTimeMillis() - totemTime > delay.getValue().floatValue()){
             mc.playerController.windowClick(mc.player.inventoryContainer.windowId, totemslot, 0, ClickType.PICKUP, mc.player);
             mc.playerController.windowClick(mc.player.inventoryContainer.windowId, 45, 0, ClickType.PICKUP, mc.player);
             mc.playerController.windowClick(mc.player.inventoryContainer.windowId, totemslot, 0, ClickType.PICKUP, mc.player);
             mc.playerController.updateController();
-        }else if(itemMode.getValue().equalsIgnoreCase("Gapple") && mc.player.getHeldItemOffhand().getItem() != Items.GOLDEN_APPLE && totemslot != -1){
-            mc.playerController.windowClick(mc.player.inventoryContainer.windowId, totemslot, 0, ClickType.PICKUP, mc.player);
-            mc.playerController.windowClick(mc.player.inventoryContainer.windowId, 45, 0, ClickType.PICKUP, mc.player);
-            mc.playerController.windowClick(mc.player.inventoryContainer.windowId, totemslot, 0, ClickType.PICKUP, mc.player);
-            mc.playerController.updateController();
+            totemTime = System.currentTimeMillis();
         }
     }
 
