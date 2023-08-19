@@ -61,6 +61,7 @@ public class ModuleManager implements Globals {
                 new TimeChanger("TimeChanger", Category.RENDER),
                 new HoleESP("HoleESP", Category.RENDER),
                 new FogColor("FogColor", Category.RENDER),
+                new NoHurtCam("NoHurtCam", Category.RENDER),
 
                 //Exploit
                 new FakeLatency("Fake latency", Category.EXPLOITS),

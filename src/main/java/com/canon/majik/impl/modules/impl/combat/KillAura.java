@@ -2,12 +2,16 @@ package com.canon.majik.impl.modules.impl.combat;
 
 import com.canon.majik.api.event.eventBus.EventListener;
 import com.canon.majik.api.event.events.PlayerUpdateEvent;
+import com.canon.majik.api.event.events.Render3DEvent;
 import com.canon.majik.api.event.events.TickEvent;
+import com.canon.majik.api.utils.client.TColor;
 import com.canon.majik.api.utils.player.rotation.Rotation;
 import com.canon.majik.api.utils.player.rotation.RotationUtil;
+import com.canon.majik.api.utils.render.RenderUtils;
 import com.canon.majik.impl.modules.api.Category;
 import com.canon.majik.impl.modules.api.Module;
 import com.canon.majik.impl.setting.settings.BooleanSetting;
+import com.canon.majik.impl.setting.settings.ColorSetting;
 import com.canon.majik.impl.setting.settings.NumberSetting;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.EntityAnimal;
@@ -28,6 +32,8 @@ public class KillAura extends Module {
     BooleanSetting packet = setting("Packet", false);
     NumberSetting range = setting("Range", 5, 1, 6);
     BooleanSetting swordCheck = setting("SwordCheck", false);
+    BooleanSetting render = setting("Render", false);
+    ColorSetting color = setting("Color", new TColor(255,0,0,100));
     Rotation spoofed = new Rotation(0,0);
     public static KillAura instance;
 
@@ -58,6 +64,13 @@ public class KillAura extends Module {
                     attack(coolDown.getValue(),packet.getValue());
                 }
             }
+        }
+    }
+
+    @EventListener
+    public void onRender(Render3DEvent event){
+        if(target != null && render.getValue()){
+            RenderUtils.renderBox(target.getEntityBoundingBox(),true,false,color.getValue());
         }
     }
 

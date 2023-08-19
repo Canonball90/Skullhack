@@ -1,4 +1,4 @@
-package com.canon.majik.api.utils.crystal;
+package com.canon.majik.api.utils.autocrystal;
 
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;

@@ -13,11 +13,10 @@ import com.canon.majik.api.utils.autocrystal.PredictionUtil;
 import com.canon.majik.api.utils.autocrystal.RaytraceUtil;
 import com.canon.majik.api.utils.client.TColor;
 import com.canon.majik.api.utils.client.Timer;
-import com.canon.majik.api.utils.crystal.AutoCrystalThread;
-import com.canon.majik.api.utils.crystal.CrystalPosition;
+import com.canon.majik.api.utils.autocrystal.AutoCrystalThread;
+import com.canon.majik.api.utils.autocrystal.CrystalPosition;
 import com.canon.majik.api.utils.player.BlockUtil;
 import com.canon.majik.api.utils.player.InventoryUtil;
-import com.canon.majik.api.utils.player.PlayerUtils;
 import com.canon.majik.api.utils.player.rotation.Result;
 import com.canon.majik.api.utils.player.rotation.Rotation;
 import com.canon.majik.api.utils.player.rotation.RotationUtil;
@@ -26,7 +25,6 @@ import com.canon.majik.impl.modules.api.Category;
 import com.canon.majik.impl.modules.api.Module;
 import com.canon.majik.impl.setting.settings.BooleanSetting;
 import com.canon.majik.impl.setting.settings.ColorSetting;
-import com.canon.majik.impl.setting.settings.ModeSetting;
 import com.canon.majik.impl.setting.settings.NumberSetting;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityEnderCrystal;
@@ -37,8 +35,6 @@ import net.minecraft.network.play.client.CPacketAnimation;
 import net.minecraft.network.play.client.CPacketPlayerDigging;
 import net.minecraft.network.play.client.CPacketPlayerTryUseItemOnBlock;
 import net.minecraft.network.play.client.CPacketUseEntity;
-import net.minecraft.network.play.server.SPacketDestroyEntities;
-import net.minecraft.network.play.server.SPacketSpawnObject;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -46,10 +42,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
-import java.util.Map;
-import java.util.Objects;
 import java.util.TreeMap;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class AutoCrystal extends Module {
 
@@ -336,7 +329,7 @@ public class AutoCrystal extends Module {
     @EventListener
     public void onRender3D(Render3DEvent event) {
         if (renderPos != null) {
-            RenderUtils.renderBox(new AxisAlignedBB(renderPos), true, false, color.getValue());
+            RenderUtils.renderBox(new AxisAlignedBB(renderPos), true, true, color.getValue());
         }
     }
 

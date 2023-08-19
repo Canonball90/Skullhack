@@ -1,4 +1,4 @@
-package com.canon.majik.api.utils.crystal;
+package com.canon.majik.api.utils.autocrystal;
 
 import com.canon.majik.api.utils.player.BlockUtil;
 import net.minecraft.util.math.BlockPos;
