@@ -20,7 +20,7 @@ public class ClickGuiMain extends GuiScreen {
                 if(!(HudEditor.instance.isEnabled()) && category != Category.HUD) {
                     panels.add(new CategoryPanel(category, x, 10, 130, 15, Minecraft.getMinecraft()));
                     x += 140;
-                }else if (HudEditor.instance.isEnabled()){
+                } else if (HudEditor.instance.isEnabled()){
                     panels.add(new CategoryPanel(Category.HUD,100, 10, 100, 15, Minecraft.getMinecraft()));
                 }
             }

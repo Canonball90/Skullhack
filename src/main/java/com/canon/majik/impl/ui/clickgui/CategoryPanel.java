@@ -20,7 +20,7 @@ public class CategoryPanel {
     private final int height;
     private final Minecraft mc;
     private final List<ModuleButton> moduleButtons = new ArrayList<>();
-    Animation animation = new Animation(2000, false, Easing.LINEAR);
+    Animation animation = new Animation(1650, false, Easing.LINEAR);
     private boolean open = true;
 
     public CategoryPanel(Category category, int x, int y, int width, int height, Minecraft mc) {

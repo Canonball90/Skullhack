@@ -14,6 +14,7 @@ import com.canon.majik.impl.setting.settings.NumberSetting;
 import com.canon.majik.impl.ui.clickgui.item.Item;
 import com.canon.majik.impl.ui.clickgui.item.items.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,12 +56,13 @@ public class ModuleButton {
     public int drawScreen(int mouseX, int mouseY, float partialTicks, int offset) {
         this.offset = offset;
         int y = this.y + offset;
-        RenderUtils.rect(x, y, width, height, 0x80000000);
+        RenderUtils.rect(x, y, width, height, this.module.isEnabled() ? ClickGui.instance.color.getValue().getRGB() : 0x80000000);
         if(ClickGui.instance.cfont.getValue()){
-            Initializer.CFont.drawStringWithShadow(module.getName(), x + 3, y + (height / 2f - Initializer.CFont.getHeight() / 2f), this.module.isEnabled() ? ClickGui.instance.color.getValue().getRGB() : -1);
+            Initializer.CFont.drawStringWithShadow(module.getName(), x + 3, y + (height / 2f - Initializer.CFont.getHeight() / 2f), -1);
         }else {
-            mc.fontRenderer.drawStringWithShadow(module.getName(), x + 3, y + (height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f), this.module.isEnabled() ? ClickGui.instance.color.getValue().getRGB() : -1);
+            mc.fontRenderer.drawStringWithShadow(module.getName(), x + 3, y + (height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f), -1);
         }
+
         animation.setState(open);
         int offsets = (int) (height);
         if(open || animation.getAnimationFactor() > 0) {

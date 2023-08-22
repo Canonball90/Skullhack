@@ -23,7 +23,7 @@ public class ItemNumber extends Item<NumberSetting> {
         RenderUtils.rect(x,y,width - 129,height,ClickGui.instance.color.getValue().getRGB());
         float drawWidth = (getObject().getValue().floatValue() - getObject().getMin().floatValue()) / (getObject().getMax().floatValue() - getObject().getMin().floatValue());
         RenderUtils.rect(x, y, width * drawWidth, height, ClickGui.instance.color.getValue().getRGB());
-        String text = getObject().getName() + " " + getObject().getValue().floatValue();
+        String text = getObject().getName() + " " + getObject().getValue().intValue();
         if(ClickGui.instance.cfont.getValue()){
             Initializer.CFont.drawStringWithShadow(text, x + 5, y + height / 2F - Initializer.CFont.getHeight() / 2F, -1);
         }else {

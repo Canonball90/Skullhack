@@ -22,12 +22,12 @@ public class ItemKeyBind extends Item<Module> {
         RenderUtils.rect(x, y, width, height, 0x80000000);
         RenderUtils.rect(x,y,width - 129,height, ClickGui.instance.color.getValue().getRGB());
         if(ClickGui.instance.cfont.getValue()){
-            Initializer.CFont.drawStringWithShadow(pendingKey ? "PressKey..." : "Bind [" + Keyboard.getKeyName(getObject().getKey()) + "]",
+            Initializer.CFont.drawStringWithShadow(pendingKey ? "Press Key..." : "Bind [" + Keyboard.getKeyName(getObject().getKey()) + "]",
                     x + 5,
                     y + height / 2f - Initializer.CFont.getHeight() / 2f,
                     -1);
         }else {
-            mc.fontRenderer.drawStringWithShadow(pendingKey ? "PressKey..." : "Bind [" + Keyboard.getKeyName(getObject().getKey()) + "]",
+            mc.fontRenderer.drawStringWithShadow(pendingKey ? "Press Key..." : "Bind [" + Keyboard.getKeyName(getObject().getKey()) + "]",
                     x + 5,
                     y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f,
                     -1);
