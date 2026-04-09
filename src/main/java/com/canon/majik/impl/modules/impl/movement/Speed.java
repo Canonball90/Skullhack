@@ -19,7 +19,7 @@ public class Speed extends Module {
         super(name, category);
     }
 
-    //SPENT AN HOUR ON THIS JUST FOR IT TO GO BACKWARDS :angry:
+    //SPENT AN HOUR ON THIS JUST FOR IT TO GO BACKWARDS
     @EventListener
     public void onMove(MoveEvent event){
         if(nullCheck()) return;
